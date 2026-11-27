@@ -293,3 +293,7 @@ body[data-busy="1"] .bar { display: none; }
 .mine-sec { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 14px; margin-top: 4px; }
 .mine-sec h3 { margin: 0 0 10px; font-size: 16px; }
 .mine-sec .mine-cuts { border-top: 0; padding-top: 4px; }
+/* Small two-part switches (Image | Message, Short | Long) instead of full buttons. */
+.mine .row.seg { display: inline-flex; gap: 0; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); }
+.mine .seg .btn { min-width: 0; padding: 5px 14px; font-size: 13px; font-weight: 600; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: rgba(255, 255, 255, 0.7); }
+.mine .seg .btn.on { background: rgba(255, 255, 255, 0.92); color: #10142e; border-color: transparent; }
