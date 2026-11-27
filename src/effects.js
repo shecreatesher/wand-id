@@ -5,6 +5,7 @@ export const THEMES = {
   pink: { outer: '#a012ff', mid: '#e14dff', inner: '#ffb8ff', spark: '#ffd6ff', midRgb: '225,77,255', outerRgb: '160,18,255' },
   blue: { outer: '#2a7bff', mid: '#58b8ff', inner: '#a8e4ff', spark: '#d6f1ff', midRgb: '88,184,255', outerRgb: '42,123,255' },
   green: { outer: '#00b84a', mid: '#3dff8a', inner: '#b5ffcf', spark: '#dcffe8', midRgb: '61,255,138', outerRgb: '0,184,74' },
+  gold: { outer: '#d08a00', mid: '#ffc42e', inner: '#fff0b3', spark: '#fff7dc', midRgb: '255,196,46', outerRgb: '208,138,0' },
 };
 
 // A neon tube: a solid coloured body (so it keeps its colour over a bright

@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 220 200" width="220" height="200">
-  <path d="M100 180 C40 132 0 100 0 58 C0 24 26 0 56 0 C76 0 92 12 100 30 C108 12 124 0 144 0 C174 0 200 24 200 58 C200 100 160 132 100 180 Z" fill="none" stroke="#e14dff" stroke-width="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 30 180 175" width="180" height="175">
+  <!-- A hand-drawn-looking heart: tilted, the right lobe a little bigger, a
+       softly rounded tip. -->
+  <path d="M121 98 C112 74 96 56 74 56 C54 56 44 72 45 88 C47 112 60 140 82 162 C98 178 114 188 124 191 C128 192 131 190 133 187 C152 160 174 132 187 106 C197 86 200 64 192 52 C184 41 172 41 160 44 C142 49 126 68 121 98 Z" fill="none" stroke="#e14dff" stroke-width="8" stroke-linejoin="round"/>
 </svg>

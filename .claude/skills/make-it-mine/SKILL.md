@@ -13,7 +13,7 @@ Ask for each of these. The user can give a file path, drop the file in, or say "
 - **Logo:** PNG or SVG, ideally with a transparent background. If it has a solid background, say that it will show as a box, and offer to keep going anyway or to wait for a transparent version.
 - **Shape:** an SVG with one closed outline. If they describe a shape instead ("a heart", "a lightning bolt"), draw a simple, clean SVG `<path>` for it yourself, save it and show it to them.
 - **Music:** any audio file. Or none: the app then uses synthesised sounds.
-- **Colour:** pink, blue or green.
+- **Colour:** pink, blue, green or gold.
 
 If they mention a famous logo, character or song, say once and briefly:
 - it's fine for their own personal use

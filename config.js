@@ -42,6 +42,7 @@ export default {
   size: 0.8,
   tilt: 10,
 
-  // Neon colours (the three swatches on the home screen).
+  // Neon colour to start with: 'pink', 'blue', 'green' or 'gold' (the swatches
+  // on the home screen).
   defaultTheme: 'pink',
 };
