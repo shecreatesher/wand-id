@@ -1,7 +1,7 @@
 import { Tracker, PointFilter } from './tracker.js';
 import { recognize, setShape, resample, pathLength, bbox } from './recognizer.js';
 import { loadShapeUrl, shapeFromSvg } from './shape.js';
-import { loadSettings } from './settings.js';
+import { loadSettings, myShapes } from './settings.js';
 import { initPanel } from './panel.js';
 import { initTutorial } from './tutorial.js';
 import CONFIG from '../config.js';
@@ -871,7 +871,7 @@ async function applySettings() {
     if (shape) layoutShape();
   });
   try {
-    await loadShapes(saved.shape);
+    await loadShapes(saved);
     pickShape(chosenShape());
   } catch (err) {
     console.warn(err);
@@ -917,29 +917,33 @@ function textLogo(text) {
 
 // ---------- shapes ----------
 
-// The shapes from config.js, plus "Your shape" when one was uploaded in
-// "Make it yours". The choice is remembered in this browser.
+// The shapes from config.js, then the person's own shapes from "Make it
+// yours" (each keyed "mine:<id>"). The choice is remembered in this browser.
 const SHAPES = CONFIG.shapes || (CONFIG.shape ? [{ name: 'Shape', file: CONFIG.shape }] : []);
-const MINE = 'Your shape';
-let shapeOptions = []; // { name, outline }
+let shapeOptions = []; // { key, name, outline }
 const builtIn = {};    // name -> outline, loaded once
-async function loadShapes(savedSvg) {
+async function loadShapes(saved) {
   await Promise.all(SHAPES.filter((s) => !builtIn[s.name]).map(async (s) => {
     try { builtIn[s.name] = await loadShapeUrl(s.file, POINTS); } catch (err) { console.warn(err); }
   }));
-  shapeOptions = SHAPES.filter((s) => builtIn[s.name]).map((s) => ({ name: s.name, outline: builtIn[s.name] }));
-  if (savedSvg) shapeOptions.push({ name: MINE, outline: shapeFromSvg(savedSvg, POINTS) });
+  shapeOptions = SHAPES.filter((s) => builtIn[s.name])
+    .map((s) => ({ key: s.name, name: s.name, outline: builtIn[s.name] }));
+  myShapes(saved).forEach((m, i) => {
+    try {
+      shapeOptions.push({ key: `mine:${m.id}`, name: `Your shape ${i + 1}`, outline: shapeFromSvg(m.svg, POINTS) });
+    } catch (err) { console.warn(err); }
+  });
   drawShapePicker();
 }
 function chosenShape() {
   try { return localStorage.getItem('wand-shape'); } catch { return null; }
 }
-function pickShape(name, remember = false) {
-  const opt = shapeOptions.find((o) => o.name === name) || shapeOptions[0];
+function pickShape(key, remember = false) {
+  const opt = shapeOptions.find((o) => o.key === key) || shapeOptions[0];
   if (!opt) return;
   useOutline(opt.outline);
-  for (const b of ui.shapes.children) b.classList.toggle('on', b.dataset.shape === opt.name);
-  if (remember) try { localStorage.setItem('wand-shape', opt.name); } catch { /* private mode */ }
+  for (const b of ui.shapes.children) b.classList.toggle('on', b.dataset.shape === opt.key);
+  if (remember) try { localStorage.setItem('wand-shape', opt.key); } catch { /* private mode */ }
 }
 // Each button shows the shape's own outline.
 function drawShapePicker() {
@@ -947,7 +951,7 @@ function drawShapePicker() {
   if (shapeOptions.length < 2) return;
   for (const o of shapeOptions) {
     const b = document.createElement('button');
-    b.dataset.shape = o.name;
+    b.dataset.shape = o.key;
     b.setAttribute('aria-label', o.name);
     b.title = o.name;
     const bb = bbox(o.outline), side = Math.max(bb.w, bb.h);

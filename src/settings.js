@@ -1,6 +1,8 @@
 // The "Make it yours" choices, kept in this browser (IndexedDB) so the next
 // visit remembers them. Files never leave the computer.
-//   { logo: Blob, shape: string (SVG text), music: Blob, cuts: { bpm, loopStart, loopEnd } }
+//   { show: 'logo' | 'message', logo: Blob, message: string,
+//     shapes: [{ id, svg }], music: Blob, cuts: { bpm, loopStart, loopEnd, reveal } }
+// (Older saves had a single `shape` SVG string; myShapes() reads both.)
 
 const DB = 'wand-id', STORE = 'settings', KEY = 'mine';
 
@@ -39,4 +41,11 @@ export async function saveSettings(value) {
   } catch {
     return false;
   }
+}
+
+// The person's own shapes, oldest first. Up to MAX_SHAPES are kept.
+export const MAX_SHAPES = 6;
+export function myShapes(saved) {
+  if (Array.isArray(saved.shapes)) return saved.shapes;
+  return saved.shape ? [{ id: 'mine', svg: saved.shape }] : [];
 }

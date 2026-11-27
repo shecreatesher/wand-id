@@ -97,9 +97,10 @@
     </section>
     <section class="mine-sec">
       <h3>Add a shape</h3>
-      <label><small>Any picture of it (or an SVG outline), then tap the shape. It joins the shapes on the home screen.</small>
+      <label><small>Any picture of it (or an SVG outline), then tap the shape. It joins the shapes on the home screen (up to 6 of your own).</small>
         <input id="mShape" type="file" accept="image/*,.svg" aria-label="Shape">
       </label>
+      <div id="mMyShapes" class="mine-myshapes" role="list" aria-label="Your shapes"></div>
     <div id="mPicBox" hidden>
       <canvas id="mPic" class="mine-pic" aria-label="Your picture. Tap the shape."></canvas>
       <p id="mPicMsg" class="mine-picmsg" role="status"></p>

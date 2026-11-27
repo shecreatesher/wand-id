@@ -2,7 +2,7 @@
 // music loops. Saved in this browser only; main.js re-reads it on
 // 'wand-settings'.
 
-import { loadSettings, saveSettings } from './settings.js';
+import { loadSettings, saveSettings, myShapes, MAX_SHAPES } from './settings.js';
 import { shapeFromSvg } from './shape.js';
 import { pickShape } from './pick.js';
 
@@ -17,7 +17,7 @@ export function initPanel(sound) {
     cuts: $('mCuts'), msg: $('mMsg'), preview: $('mPreview'),
   };
   let draft = {};     // what Save will store
-  let savedShape = null;
+  let newShape = null;  // a shape picked in this visit, added on Save
   let grid = null;    // { beat, phase } of the current music, for snapping
   let duration = 0;
 
@@ -26,7 +26,10 @@ export function initPanel(sound) {
   $('openMine').addEventListener('click', async () => {
     sound.init();
     draft = await loadSettings();
-    savedShape = draft.shape || null;
+    draft.shapes = myShapes(draft).slice();
+    delete draft.shape;
+    newShape = null;
+    drawMyShapes();
     f.logo.value = f.shape.value = f.music.value = '';
     f.message.value = draft.message || '';
     setWhat(draft.show || (draft.message && !draft.logo ? 'message' : 'logo'));
@@ -37,11 +40,50 @@ export function initPanel(sound) {
     dlg.showModal();
   });
 
+  // Your own shapes, each with a ✕ to remove it (saved on Save).
+  const myBox = $('mMyShapes');
+  function drawMyShapes() {
+    myBox.textContent = '';
+    (draft.shapes || []).forEach((m, i) => {
+      let d = '';
+      let box = '-1 -1 2 2';
+      try {
+        const o = shapeFromSvg(m.svg, 64);
+        const xs = o.map((p) => p.x), ys = o.map((p) => p.y);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const side = Math.max(x1 - x0, y1 - y0);
+        box = `${(x0 + x1) / 2 - side / 2} ${(y0 + y1) / 2 - side / 2} ${side} ${side}`;
+        d = o.map((p, k) => `${k ? 'L' : 'M'}${p.x.toFixed(3)} ${p.y.toFixed(3)}`).join(' ') + 'Z';
+      } catch { /* unreadable: shown empty, can still be removed */ }
+      const item = document.createElement('div');
+      item.className = 'mine-myshape';
+      item.setAttribute('role', 'listitem');
+      item.innerHTML = `<svg viewBox="${box}" aria-hidden="true"><path d="${d}" stroke-width="${(Number(box.split(' ')[2]) * 0.08).toFixed(3)}"/></svg>`;
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.setAttribute('aria-label', `Remove your shape ${i + 1}`);
+      del.addEventListener('click', () => {
+        draft.shapes = draft.shapes.filter((s) => s !== m);
+        drawMyShapes();
+        say(`${describe()} Press Save to keep the change.`);
+      });
+      item.appendChild(del);
+      myBox.appendChild(item);
+    });
+  }
+  function roomForShape(tell = say) {
+    if ((draft.shapes || []).length < MAX_SHAPES) return true;
+    tell(`You have ${MAX_SHAPES} shapes of your own. Remove one (✕) to add another.`);
+    return false;
+  }
+
   const describe = () => {
     const parts = [];
     if (draft.show === 'message') parts.push(draft.message ? 'your message' : 'no message yet (type one)');
     else parts.push(draft.logo ? 'your image' : 'the default image');
-    parts.push(draft.shape ? 'your shape' : 'the shape you pick on the home screen');
+    const n = draft.shapes ? draft.shapes.length : 0;
+    if (newShape) parts.push('a new shape (added when you save)');
+    else parts.push(n ? `${n} shape${n > 1 ? 's' : ''} of your own` : 'the shape you pick on the home screen');
     parts.push(draft.music ? 'your music' : 'the default music');
     return `Using ${parts.join(', ')}.`;
   };
@@ -85,7 +127,8 @@ export function initPanel(sound) {
       const text = await file.text();
       try {
         shapeFromSvg(text);
-        draft.shape = text;
+        if (!roomForShape()) return;
+        newShape = text;
         say(describe());
       } catch (err) {
         say(err.message);
@@ -131,7 +174,8 @@ export function initPanel(sound) {
     try {
       const svg = pickShape(picData, x, y);
       shapeFromSvg(svg);
-      draft.shape = svg;
+      if (!roomForShape((t) => sayPic(t, true))) return;
+      newShape = svg;
       const pts = svg.match(/points="([^"]+)"/)[1].split(' ').map((p) => p.split(',').map(Number));
       g.beginPath();
       pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
@@ -431,8 +475,13 @@ export function initPanel(sound) {
   $('mSave').addEventListener('click', async () => {
     sound.stopMusic();
     if (draft.music) draft.cuts = readCuts();
-    // A newly picked shape becomes the one in use.
-    if (draft.shape && draft.shape !== savedShape) try { localStorage.setItem('wand-shape', 'Your shape'); } catch { /* private mode */ }
+    // A newly picked shape joins the list and becomes the one in use.
+    if (newShape) {
+      const id = Date.now().toString(36);
+      draft.shapes = [...(draft.shapes || []), { id, svg: newShape }];
+      newShape = null;
+      try { localStorage.setItem('wand-shape', `mine:${id}`); } catch { /* private mode */ }
+    }
     const ok = await saveSettings(draft);
     say(ok ? 'Saved in this browser.' : "This browser won't store files (private window?). It works until you reload.");
     window.dispatchEvent(new Event('wand-settings'));
@@ -442,6 +491,8 @@ export function initPanel(sound) {
   $('mReset').addEventListener('click', async () => {
     sound.stopMusic();
     draft = {};
+    newShape = null;
+    drawMyShapes();
     picBox.hidden = true;
     f.message.value = '';
     setWhat('logo');

@@ -386,3 +386,11 @@ p.mine-legend { margin: -4px 0 12px; display: flex; flex-wrap: wrap; }
   box-shadow: 0 0 0 2px rgba(15, 20, 50, 0.6), 0 0 12px var(--c);
   transform: none;
 }
+
+/* Your own shapes in Make it yours, each with a remove button. */
+.mine-myshapes { display: flex; flex-wrap: wrap; gap: 10px; margin: -4px 0 14px; }
+.mine-myshapes:empty { display: none; }
+.mine-myshape { position: relative; width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); }
+.mine-myshape svg { display: block; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; }
+.mine-myshape path { fill: none; stroke: #ff7fdc; stroke-linejoin: round; }
+.mine-myshape button { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); background: #1b1f3f; color: #fff; font-size: 12px; line-height: 1; cursor: pointer; }
