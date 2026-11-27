@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 230" width="240" height="230">
+  <!-- Default shape: a five-point star. Replace with any SVG that has one closed outline. -->
+  <polygon points="120.0,15.0 154.1,68.1 215.1,84.1 175.2,132.9 178.8,195.9 120.0,173.0 61.2,195.9 64.8,132.9 24.9,84.1 85.9,68.1" fill="none" stroke="#e14dff" stroke-width="8" stroke-linejoin="round"/>
+</svg>

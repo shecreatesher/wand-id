@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Wand ID</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <video id="cam" playsinline muted></video>
+  <canvas id="stage"></canvas>
+
+  <div id="hint" class="hint"></div>
+  <div id="count" class="count" hidden></div>
+
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <h1 data-title>Wand ID</h1>
+      <p>Stand back so your hand is in frame. Hold your index and middle fingers together and draw the shape in the air; open them when you're done.</p>
+      <button id="enable" class="btn primary">Turn on camera</button>
+      <p id="gateMsg" class="gate-msg"></p>
+      <a href="?debug" class="gate-link">No camera? Try with the mouse</a>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button id="start" class="btn primary">Start</button>
+    <a id="save" class="btn" hidden>Save video</a>
+    <button id="openMine" class="btn">Make it yours</button>
+    <div class="swatches" id="swatches" role="group" aria-label="Neon colour">
+      <button data-theme="pink" aria-label="Pink" style="--c:#e14dff"></button>
+      <button data-theme="blue" aria-label="Blue" style="--c:#58b8ff"></button>
+      <button data-theme="green" aria-label="Green" style="--c:#3dff8a"></button>
+    </div>
+  </div>
+
+  <dialog id="mine" class="mine">
+    <h2>Make it yours</h2>
+    <p class="mine-note">Your files stay in this browser. Nothing is uploaded anywhere.</p>
+    <label>Logo <small>PNG or SVG, transparent background</small>
+      <input id="mLogo" type="file" accept="image/png,image/svg+xml,image/webp">
+    </label>
+    <label>Shape <small>SVG with one closed outline</small>
+      <input id="mShape" type="file" accept="image/svg+xml,.svg">
+    </label>
+    <label>Music <small>intro, a loop while drawing, an ending</small>
+      <input id="mMusic" type="file" accept="audio/*">
+    </label>
+    <div id="mCuts" class="mine-cuts" hidden>
+      <label class="row">Beats per minute <input id="mBpm" type="number" min="40" max="240" step="0.1"></label>
+      <label>Loop starts at (s) <input id="mStartN" type="number" step="0.001"><input id="mStart" type="range" min="0"></label>
+      <label>Loop ends, ending starts at (s) <input id="mEndN" type="number" step="0.001"><input id="mEnd" type="range" min="0"></label>
+      <label class="row"><input id="mSnap" type="checkbox" checked> Snap to beats</label>
+      <div class="row"><button id="mPreview" class="btn">Hear the seam</button><button id="mStop" class="btn">Stop</button></div>
+    </div>
+    <p id="mMsg" class="mine-msg" role="status"></p>
+    <div class="row">
+      <button id="mSave" class="btn primary">Save</button>
+      <button id="mReset" class="btn">Back to defaults</button>
+      <button id="mClose" class="btn">Close</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

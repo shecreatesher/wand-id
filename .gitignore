@@ -1,0 +1,6 @@
+.DS_Store
+*.webm
+*.mp4
+tools/.venv/
+tools/work/
+weights/
