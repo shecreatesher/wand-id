@@ -6,10 +6,10 @@ Everything runs in the browser on your own computer. The camera picture never le
 
 ## Use it
 
-Open the hosted page (link coming soon), or run it yourself:
+Open the hosted page at **https://shecreatesher.github.io/wand-id/**, or run it yourself:
 
 ```bash
-git clone <this repository's URL>
+git clone https://github.com/shecreatesher/wand-id.git
 cd wand-id
 python3 tools/serve.py
 ```
