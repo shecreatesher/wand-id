@@ -26,11 +26,45 @@
   <div class="bar">
     <button id="start" class="btn primary">Start</button>
     <a id="save" class="btn" hidden>Save video</a>
+    <button id="howTo" class="btn">How to draw</button>
     <button id="openMine" class="btn">Make it yours</button>
     <div class="swatches" id="swatches" role="group" aria-label="Neon colour">
       <button data-theme="pink" aria-label="Pink" style="--c:#e14dff"></button>
       <button data-theme="blue" aria-label="Blue" style="--c:#58b8ff"></button>
       <button data-theme="green" aria-label="Green" style="--c:#3dff8a"></button>
+    </div>
+  </div>
+
+
+  <div id="tut" class="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+    <button id="tutSkip" class="btn tut-skip">Skip</button>
+    <div class="tut-wrap">
+      <p id="tutTitle" class="tut-title">How to draw · 2 moves</p>
+      <div class="tut-stage">
+        <div class="tut-step">
+          <svg class="tut-hand" viewBox="0 0 120 160" aria-hidden="true"><path class="f" fill-rule="evenodd" d="M66.5 5.7 Q76 6 85 16 Q96 28 102 43 Q109 56 111 70 Q113 82 112 91 Q110 106 106 118 Q100 132 92 142 Q83 150 71.6 152 Q58 153 48 150 Q38 146 31 138 Q22 128 17 118 Q11 108 8.7 101 Q6 94 7.5 89 Q9 84 15 84 Q21 84 24 82 Q17 80 12 76 Q8 70 13 64 Q14 63 15.5 62.5 Q26 57 37.6 53 Q46 50 54.6 50 L45 28 Q40 17 45 13 Q50 10 54 16 L62 26 Q60 14 63 9 Q65 5.5 66.5 5.7 Z M29 94 Q33 104 37.6 108 Q42 113 48 113 L61 113 Q67 110 70 104 Q73 97 72 91 Q71 84 68 80.5 Q62 75 56 75 L41 76 Q32 78 27 82 Q25 88 29 94 Z"/> <path class="soft" d="M24 82 Q27 82 28 84"/> <path d="M62 26 L81 58"/> <path d="M54.6 50 Q70 52 82 58 Q90 64 95 74"/> <path class="soft" d="M30 54 Q33 62 31 72"/> <path class="soft" d="M74 122 Q88 122 100 110"/></svg>
+          <div class="tut-side">
+            <p class="tut-cap">Make the OK sign</p>
+            <p class="tut-sub">Show it to the camera to start. A 3-2-1 countdown runs, then recording begins.</p>
+            <span class="tut-rec"><i></i>REC</span>
+          </div>
+        </div>
+        <div class="tut-step">
+          <svg class="tut-hand" viewBox="0 0 120 160" aria-hidden="true"><rect class="f" x="53" y="5" width="18.5" height="84" rx="9.25"/> <rect class="f" x="73" y="12" width="18.5" height="80" rx="9.25"/> <path class="f" d="M26 90 Q20 100 20 118 Q20 155 60 155 Q100 155 100 118 L100 98 Q100 88 91 84 L72 75 L40 75 Z"/> <rect class="f" x="22" y="74" width="19" height="35" rx="9.5" transform="rotate(-12 31.5 91.5)"/> <rect class="f" x="40" y="67" width="20" height="40" rx="10" transform="rotate(-9 50 87)"/> <path class="f" d="M91 84 L64 70 Q55 67 52.5 75 Q51 82 58 86 L79 99"/></svg>
+          <div class="tut-side">
+            <p class="tut-cap">Two fingers up, the rest in a fist</p>
+            <p class="tut-sub">Keep index and middle finger together and draw the shape in the air.</p>
+          </div>
+          <svg class="tut-shape" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path id="tutShape"/></svg>
+        </div>
+        <div class="tut-step tut-end">
+          <p class="tut-cap">You're ready</p>
+          <p class="tut-sub">The shape finishes on its own when you let go of the pose.</p>
+          <div class="tut-row"><button id="tutGo" class="btn primary">Let's go</button><button id="tutAgain" class="btn">Watch again</button></div>
+        </div>
+      </div>
+      <p class="tut-esc">Press Esc or tap Skip any time</p>
+      <div class="tut-dots" aria-hidden="true"><b></b><b></b><b></b></div>
     </div>
   </div>
 

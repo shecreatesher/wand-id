@@ -3,6 +3,7 @@ import { recognize, setShape, resample, pathLength, bbox } from './recognizer.js
 import { loadShapeUrl, shapeFromSvg } from './shape.js';
 import { loadSettings } from './settings.js';
 import { initPanel } from './panel.js';
+import { initTutorial } from './tutorial.js';
 import CONFIG from '../config.js';
 import {
   THEMES, quality, glowPath, tipGlow, Sparkles, drawLogo, loadLogo,
@@ -361,7 +362,7 @@ function isOkSign(lm) {
 
 let okSince = null;
 function watchOkSign() {
-  if ((state !== 'idle' && state !== 'done') || document.body.dataset.busy || !ui.gate.hidden) return;
+  if ((state !== 'idle' && state !== 'done') || document.body.dataset.busy || !ui.gate.hidden || tutorial.open) return;
   if (now - stateAt < 1 || !isOkSign(handLm)) { okSince = null; return; }
   if (okSince === null) okSince = now;
   if (now - okSince >= OK_HOLD) startTake();
@@ -660,6 +661,8 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 
+const tutorial = initTutorial(() => OUTLINE);
+
 // ---------- controls ----------
 
 ui.start.addEventListener('click', startTake);
@@ -701,6 +704,7 @@ ui.enable.addEventListener('click', async () => {
     ui.gateMsg.textContent = 'Loading hand tracking…';
     await tracker.loadModel();
     ui.gate.hidden = true;
+    tutorial.maybeShow();
     // The mic is asked for on its own, so the app still works without it.
     sound.enableMic();
   } catch (err) {

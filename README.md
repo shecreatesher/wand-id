@@ -14,7 +14,7 @@ cd wand-id
 python3 tools/serve.py
 ```
 
-Then open **http://localhost:8765** in Chrome and press **Turn on camera**.
+Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the **How to draw** button replays it.
 
 1. **Start:** make the OK sign 👌 or tap **Start**. A 3-2-1 countdown runs and recording begins.
 2. **Draw:** hold your index and middle fingers together ✌️ and draw the shape in the air. Draw on the side of the screen where you want it to end up.
