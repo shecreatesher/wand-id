@@ -210,6 +210,8 @@ A logo's bounding box has empty corners, and the lines either side of it are rar
   - The phase is the offset whose beats land on the most energy.
 - The suggested cut: the ending starts 3 beats before the track's big hit (the strongest onset in its second half, ignoring the last 0.5 s), so the hit lands on beat 4 with the logo. The loop is the 4 beats before that. The panel draws the waveform with the loop shaded and a pink line where the logo pops. Tapping the waveform moves the pop to the strongest onset within 0.25 s of the tap; **Earlier**/**Later** move it by a beat; **Short**/**Long** make the loop 1 or 2 bars (4 or 8 beats). The cut points follow: ending = pop − 3 beats, snapped to the beat grid; loop start = ending − 4 × bars beats. The exact numbers sit in a collapsed *Exact numbers* section, with sliders that snap to beats. `tools/find_cuts.py` does the same from the command line.
 - **Hear it** plays the last 2 s of the loop, the seam, and the ending.
+- **Shape picker**: the shapes in `config.shapes` appear as small round buttons next to the colour swatches, each drawing its own outline in the current neon colour (`--neon`, set from the active swatch). An uploaded shape joins them as "Your shape" and is selected when saved. The choice is kept in `localStorage` (`wand-shape`). The recognizer also learns each shape mirrored, so a lopsided shape (the speech bubble, whose tail comes off the top-right corner) is recognised when drawn facing either way; the final pose mirrors it on the right side, so the tail always points in towards the person.
+- **Typed message**: with no logo uploaded, a message typed in Make it yours (up to 24 characters) is drawn into a canvas in 800-weight rounded letters, near-black, on two balanced lines when it is longer than 12 characters and has a space, then used exactly like a logo image (ink rows measured, balanced, fitted).
 - **Final placement** (`layoutShape` in `src/main.js`), `placement: 'corner'` (default): the shape's box (after the lean) is 1.134 screen heights tall, or 0.837 screen widths wide if that is smaller; 68.2 % of it is on screen (the rest runs off the bottom) and its outer side sits 1.66 % of its height past the side edge. These numbers come from the original three-circle layout (head radius 0.38 screen heights, head centre 0.95 radii from the side and 0.05 radii above the bottom). The logo goes where a logo-shaped band fits widest inside the visible part: every row gets the widest gap between the tube's inner edges, and for each row a binary search finds the widest band centred there that fits all rows it covers; `centreLogo` then refines it. `placement: 'inside'` keeps the whole shape on screen, `size` screen heights tall, 4 % plus half the tube from the edges, with the logo at the box centre.
 - **How to draw** (`src/tutorial.js`): a full-screen demo of the two moves in neon line art: the OK sign (starts recording) and two fingers up with the rest in a fist (draws). Each step shows for 3.6 s, until the person steps through it by hand (‹ › arrow buttons, tappable dots, a horizontal swipe of 40 px or more, or the arrow keys), which stops the automatic advance; the second one draws the configured shape with an animated stroke (`pathLength="1"`, dash offset 1 → 0 over 2.6 s). It ends on "You're ready" with Let's go / Watch again. It opens by itself once, right after the camera turns on, and never again after it is closed (`localStorage` key `wand-tutorial-seen`); Skip, Esc and Let's go all close it, and the **How to draw** button replays it. While it is open the OK sign is ignored, so a take can't start behind it.
 - **Shape from a picture** (`src/pick.js`): the picture is drawn at most 480 px wide, and a tap grows a region from the tapped pixel. A neighbour joins if it differs from its neighbour by less than 30 (RGB distance) and from the tapped colour by less than 150, so shading and gradients stay in while lettering stops it. Then everything the picture's border can reach without crossing the region is "outside"; the rest (the region plus its holes) is the shape. If the region touches the border, the shape is cut off and the tap is refused with a message. Moore-neighbour tracing gives the outer edge, a 7-point moving average smooths the pixel steps, and it is stored as an SVG polygon, so the rest of the app treats it like any SVG. The traced edge is drawn in pink over the picture so the person sees what was picked.
@@ -305,10 +307,15 @@ This section is the reference for everything the sections above leave open.
 export default {
   title: 'Wand ID',
   logo: 'assets/logo.svg',
-  shape: 'assets/shape.svg',
+  shapes: [          // the picker next to the colours; the first is the default
+    { name: 'Star', file: 'assets/shapes/star.svg' },
+    { name: 'Heart', file: 'assets/shapes/heart.svg' },
+    { name: 'Speech bubble', file: 'assets/shapes/bubble.svg' },
+  ],
   music: { url: 'assets/music.mp3', bpm: 90, loopStart: 4.0, loopEnd: 6.666667 }, // or null
+  placement: 'corner', // or 'inside'
+  size: 0.8,         // 'inside' only: final shape height, fraction of the screen height
   tilt: 10,          // degrees
-  size: 0.8,         // final shape height, fraction of the screen height
   defaultTheme: 'pink',
 };
 ```

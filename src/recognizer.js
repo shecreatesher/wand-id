@@ -108,13 +108,15 @@ function distanceAtBestAngle(pts, tpl) {
 let templates = [];
 export function setShape(outline) {
   const out = [];
-  for (const dir of [1, -1]) {
+  // Mirrored too: a lopsided shape (like a speech bubble) is drawn facing the
+  // other way on the other side of the screen.
+  const mirrored = outline.map((p) => ({ x: -p.x, y: p.y }));
+  for (const [dir, src] of [[1, outline], [-1, outline], [1, mirrored], [-1, mirrored]]) {
+    const n = src.length;
     for (let k = 0; k < 8; k++) {
-      const start = Math.floor((k * outline.length) / 8);
+      const start = Math.floor((k * n) / 8);
       const pts = [];
-      for (let i = 0; i <= outline.length; i++) {
-        pts.push(outline[(((start + dir * i) % outline.length) + outline.length) % outline.length]);
-      }
+      for (let i = 0; i <= n; i++) pts.push(src[(((start + dir * i) % n) + n) % n]);
       out.push(normalize(pts));
     }
   }

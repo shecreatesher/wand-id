@@ -21,7 +21,7 @@ const ctx = canvas.getContext('2d');
 const video = $('cam');
 const ui = {
   hint: $('hint'), count: $('count'), gate: $('gate'), gateMsg: $('gateMsg'),
-  enable: $('enable'), start: $('start'), save: $('save'),
+  enable: $('enable'), start: $('start'), save: $('save'), shapes: $('shapes'),
   swatches: $('swatches'),
 };
 
@@ -747,10 +747,17 @@ window.addEventListener('keydown', (e) => {
 function setTheme(name, remember = true) {
   if (!THEMES[name]) name = 'pink';
   theme = THEMES[name];
-  for (const b of ui.swatches.children) b.classList.toggle('on', b.dataset.theme === name);
+  for (const b of ui.swatches.children) {
+    b.classList.toggle('on', b.dataset.theme === name);
+    if (b.dataset.theme === name) document.body.style.setProperty('--neon', b.style.getPropertyValue('--c'));
+  }
   // Only a colour picked by hand is remembered, so config.js stays the default.
   if (remember) try { localStorage.setItem('wand-theme', name); } catch { /* private mode */ }
 }
+ui.shapes.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) pickShape(b.dataset.shape, true);
+});
 ui.swatches.addEventListener('click', (e) => {
   if (e.target.dataset.theme) setTheme(e.target.dataset.theme);
 });
@@ -824,7 +831,8 @@ initPanel(sound);
 // otherwise the files named in config.js.
 async function applySettings() {
   const saved = await loadSettings();
-  const logoUrl = saved.logo ? URL.createObjectURL(saved.logo) : CONFIG.logo;
+  const logoUrl = saved.logo ? URL.createObjectURL(saved.logo)
+    : saved.message ? textLogo(saved.message) : CONFIG.logo;
   loadLogo(logoUrl).then((img) => {
     logo = img;
     logoInk = null;
@@ -832,7 +840,8 @@ async function applySettings() {
     if (shape) layoutShape();
   });
   try {
-    useOutline(saved.shape ? shapeFromSvg(saved.shape, POINTS) : await loadShapeUrl(CONFIG.shape, POINTS));
+    await loadShapes(saved.shape);
+    pickShape(chosenShape());
   } catch (err) {
     console.warn(err);
   }
@@ -842,6 +851,80 @@ async function applySettings() {
   sound.loadMusic(saved.music ? await saved.music.arrayBuffer() : CONFIG.music && CONFIG.music.url);
 }
 window.addEventListener('wand-settings', applySettings);
+
+// A typed message drawn as a logo image: bold rounded letters, on two
+// balanced lines if it is long.
+function textLogo(text) {
+  const size = 160;
+  const font = `800 ${size}px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif`;
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = font;
+  let lines = [text];
+  const words = text.split(' ');
+  if (text.length > 12 && words.length > 1) {
+    let best = null;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+      const w = Math.max(c.measureText(a).width, c.measureText(b).width);
+      if (!best || w < best.w) best = { w, lines: [a, b] };
+    }
+    lines = best.lines;
+  }
+  const lh = size * 1.1, pad = size * 0.1;
+  const W = Math.ceil(Math.max(...lines.map((l) => c.measureText(l).width)) + 2 * pad);
+  const H = Math.ceil(lines.length * lh + 2 * pad);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.font = font;
+  g.fillStyle = '#111';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, W / 2, pad + lh * (i + 0.5)));
+  return cv.toDataURL('image/png');
+}
+
+// ---------- shapes ----------
+
+// The shapes from config.js, plus "Your shape" when one was uploaded in
+// "Make it yours". The choice is remembered in this browser.
+const SHAPES = CONFIG.shapes || (CONFIG.shape ? [{ name: 'Shape', file: CONFIG.shape }] : []);
+const MINE = 'Your shape';
+let shapeOptions = []; // { name, outline }
+const builtIn = {};    // name -> outline, loaded once
+async function loadShapes(savedSvg) {
+  await Promise.all(SHAPES.filter((s) => !builtIn[s.name]).map(async (s) => {
+    try { builtIn[s.name] = await loadShapeUrl(s.file, POINTS); } catch (err) { console.warn(err); }
+  }));
+  shapeOptions = SHAPES.filter((s) => builtIn[s.name]).map((s) => ({ name: s.name, outline: builtIn[s.name] }));
+  if (savedSvg) shapeOptions.push({ name: MINE, outline: shapeFromSvg(savedSvg, POINTS) });
+  drawShapePicker();
+}
+function chosenShape() {
+  try { return localStorage.getItem('wand-shape'); } catch { return null; }
+}
+function pickShape(name, remember = false) {
+  const opt = shapeOptions.find((o) => o.name === name) || shapeOptions[0];
+  if (!opt) return;
+  useOutline(opt.outline);
+  for (const b of ui.shapes.children) b.classList.toggle('on', b.dataset.shape === opt.name);
+  if (remember) try { localStorage.setItem('wand-shape', opt.name); } catch { /* private mode */ }
+}
+// Each button shows the shape's own outline.
+function drawShapePicker() {
+  ui.shapes.textContent = '';
+  if (shapeOptions.length < 2) return;
+  for (const o of shapeOptions) {
+    const b = document.createElement('button');
+    b.dataset.shape = o.name;
+    b.setAttribute('aria-label', o.name);
+    b.title = o.name;
+    const bb = bbox(o.outline), side = Math.max(bb.w, bb.h);
+    const d = o.outline.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(3)} ${p.y.toFixed(3)}`).join(' ') + 'Z';
+    b.innerHTML = `<svg viewBox="${bb.cx - side / 2} ${bb.cy - side / 2} ${side} ${side}" aria-hidden="true"><path d="${d}" stroke-width="${(side * 0.09).toFixed(3)}"/></svg>`;
+    ui.shapes.appendChild(b);
+  }
+}
 requestAnimationFrame(frame);
 
 // Small hook for testing from the console.

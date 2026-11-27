@@ -20,7 +20,7 @@ If they mention a famous logo, character or song, say once and briefly:
 - they shouldn't commit or publish those files in a public copy (`.gitignore` can exclude them)
 
 ## 2. Put the files in place
-- Copy the files into `assets/` with simple names (`assets/logo.png`, `assets/shape.svg`, `assets/music.mp3`). Convert other audio formats to MP3 with ffmpeg if it's installed; otherwise keep the original format, since browsers play M4A, WAV and OGG too.
+- Copy the files into `assets/` with simple names (`assets/logo.png`, `assets/shapes/mine.svg`, `assets/music.mp3`). Convert other audio formats to MP3 with ffmpeg if it's installed; otherwise keep the original format, since browsers play M4A, WAV and OGG too.
 - Check the shape: it must contain one of `path`, `polygon`, `polyline`, `circle`, `ellipse` or `rect`, and only the first one is used. If it has several, merge them or ask which one.
 
 ## 3. Find the music's cut points
@@ -40,7 +40,9 @@ Count the ending's first beat as beat 1. The shape lands on beat 3 and the logo 
 4. Ask the user to check it by ear: page → **Make it yours** → upload the song → check the pink "logo" line sits on the big hit (tap the song to move it) → **Hear it**. Under *Exact numbers* they can type the two numbers instead. The loop should flow into itself and into the ending with no jump. Adjust by whole beats if needed.
 
 ## 4. Write config.js
-Only change these values: `title`, `logo`, `shape`, `music` (`url`, `bpm`, `loopStart`, `loopEnd`, or `null`) and `defaultTheme`. Keep the comments.
+Only change these values: `title`, `logo`, `shapes`, `music` (`url`, `bpm`, `loopStart`, `loopEnd`, or `null`), `placement` and `defaultTheme`. Keep the comments.
+
+`shapes` is the list shown in the picker next to the colours; the first is the default. Ask whether their shape should be the only one (a list of one hides the picker) or added in front of Star, Heart and Speech bubble. If they have no logo, a typed message works too: they type it in **Make it yours**.
 
 ## 5. Check it works
 1. Start the server in the background with `python3 tools/serve.py`, and open `http://localhost:8765/?debug` (the mouse replaces the hand).
@@ -68,7 +70,7 @@ seen;                                        // expect … morph, glide, reveal,
    - Use `0.7` in place of `0.3` to test the right side.
 3. Take a screenshot and check:
    - the logo sits inside the shape without touching the neon
-   - the whole shape is on screen
+   - the shape sits big in the bottom corner on the side drawn (with `placement: 'corner'` its lower part runs off the screen; with `'inside'` all of it is on screen)
    - the colour is the one chosen
 4. Tell the user to open `http://localhost:8765` (without `?debug`), turn on the camera and try it with their fingers. They should also listen to the music switching into the ending.
 

@@ -6,11 +6,18 @@ export default {
   title: 'Wand ID',
 
   // Shown inside the shape at the end. PNG or SVG with a transparent background.
+  // People can type a message instead in "Make it yours".
   logo: 'assets/logo.svg',
 
-  // What you draw in the air and the neon outline it turns into: an SVG with
-  // one closed shape (<path>, <polygon>, <circle>, <ellipse> or <rect>).
-  shape: 'assets/shape.svg',
+  // What you draw in the air and the neon outline it turns into, picked on
+  // the home screen next to the colours (the first is the default). Each is
+  // an SVG with one closed shape (<path>, <polygon>, <circle>, <ellipse> or
+  // <rect>). One shape here hides the picker.
+  shapes: [
+    { name: 'Star', file: 'assets/shapes/star.svg' },
+    { name: 'Heart', file: 'assets/shapes/heart.svg' },
+    { name: 'Speech bubble', file: 'assets/shapes/bubble.svg' },
+  ],
 
   // Music for a take. The track has three parts:
   //   0 .. loopEnd              intro + phrase, played once when drawing starts

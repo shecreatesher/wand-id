@@ -11,12 +11,13 @@ const $ = (id) => document.getElementById(id);
 export function initPanel(sound) {
   const dlg = $('mine');
   const f = {
-    logo: $('mLogo'), shape: $('mShape'), music: $('mMusic'),
+    logo: $('mLogo'), shape: $('mShape'), music: $('mMusic'), message: $('mMessage'),
     bpm: $('mBpm'), start: $('mStart'), end: $('mEnd'),
     startN: $('mStartN'), endN: $('mEndN'), snap: $('mSnap'),
     cuts: $('mCuts'), msg: $('mMsg'), preview: $('mPreview'),
   };
   let draft = {};     // what Save will store
+  let savedShape = null;
   let grid = null;    // { beat, phase } of the current music, for snapping
   let duration = 0;
 
@@ -25,7 +26,9 @@ export function initPanel(sound) {
   $('openMine').addEventListener('click', async () => {
     sound.init();
     draft = await loadSettings();
+    savedShape = draft.shape || null;
     f.logo.value = f.shape.value = f.music.value = '';
+    f.message.value = draft.message || '';
     picBox.hidden = true;
     f.cuts.hidden = !draft.music;
     if (draft.music) await useMusic(draft.music, draft.cuts);
@@ -35,11 +38,17 @@ export function initPanel(sound) {
 
   const describe = () => {
     const parts = [];
-    parts.push(draft.logo ? 'your logo' : 'the default logo');
+    parts.push(draft.logo ? 'your logo' : draft.message ? 'your message' : 'the default logo');
     parts.push(draft.shape ? 'your shape' : 'the default shape');
     parts.push(draft.music ? 'your music' : 'the default music');
     return `Using ${parts.join(', ')}.`;
   };
+
+  f.message.addEventListener('input', () => {
+    const text = f.message.value.trim();
+    if (text) draft.message = text; else delete draft.message;
+    say(draft.logo && text ? 'Your logo is used while there is one. Back to defaults clears it.' : describe());
+  });
 
   f.logo.addEventListener('change', () => {
     const file = f.logo.files[0];
@@ -267,6 +276,8 @@ export function initPanel(sound) {
   $('mSave').addEventListener('click', async () => {
     sound.stopMusic();
     if (draft.music) draft.cuts = readCuts();
+    // A newly picked shape becomes the one in use.
+    if (draft.shape && draft.shape !== savedShape) try { localStorage.setItem('wand-shape', 'Your shape'); } catch { /* private mode */ }
     const ok = await saveSettings(draft);
     say(ok ? 'Saved in this browser.' : "This browser won't store files (private window?). It works until you reload.");
     window.dispatchEvent(new Event('wand-settings'));

@@ -28,6 +28,7 @@
     <a id="save" class="btn" hidden>Save video</a>
     <button id="howTo" class="btn">How to draw</button>
     <button id="openMine" class="btn">Make it yours</button>
+    <div class="shapes" id="shapes" role="group" aria-label="Shape"></div>
     <div class="swatches" id="swatches" role="group" aria-label="Neon colour">
       <button data-theme="pink" aria-label="Pink" style="--c:#e14dff"></button>
       <button data-theme="blue" aria-label="Blue" style="--c:#58b8ff"></button>
@@ -79,6 +80,9 @@
     <p class="mine-note">Your files stay in this browser. Nothing is uploaded anywhere.</p>
     <label>Logo <small>PNG or SVG, transparent background</small>
       <input id="mLogo" type="file" accept="image/png,image/svg+xml,image/webp">
+    </label>
+    <label>No logo? Type a message <small>Shown inside the shape instead, up to 24 characters</small>
+      <input id="mMessage" class="mine-text" type="text" maxlength="24" placeholder="Happy birthday!" autocomplete="off">
     </label>
     <label>Shape <small>Any picture of it (or an SVG outline). Then tap the shape.</small>
       <input id="mShape" type="file" accept="image/*,.svg">

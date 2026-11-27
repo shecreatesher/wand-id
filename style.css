@@ -262,3 +262,23 @@ body[data-busy="1"] .bar { display: none; }
 }
 .mine-picmsg { margin: -8px 0 14px; font-size: 13px; line-height: 1.4; color: #ffd1f3; }
 .mine-picmsg.bad { color: #ffb4b4; }
+
+/* The shape picker, next to the colours: each shape's outline in the neon colour. */
+.shapes { display: flex; gap: 6px; }
+.shapes:empty { display: none; }
+.shapes button {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 20, 50, 0.6);
+  color: var(--neon, #e14dff);
+  cursor: pointer;
+  opacity: 0.6;
+}
+.shapes button.on { opacity: 1; border-color: #fff; box-shadow: 0 0 12px var(--neon, #e14dff); }
+.shapes svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.shapes path { fill: none; stroke: currentColor; stroke-linejoin: round; filter: drop-shadow(0 0 2px currentColor); }
+.mine .mine-text { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-size: 16px; }

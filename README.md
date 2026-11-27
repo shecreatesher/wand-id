@@ -16,6 +16,8 @@ python3 tools/serve.py
 
 Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the **How to draw** button replays it.
 
+Pick a shape (★ ♥ 💬) and a colour at the bottom of the screen, then:
+
 1. **Start:** make the OK sign 👌 or tap **Start**. A 3-2-1 countdown runs and recording begins.
 2. **Draw:** hold your index and middle fingers together ✌️ and draw the shape in the air. Draw on the side of the screen where you want it to end up.
 3. **Finish:** open your fingers. The drawing turns into the clean neon shape, glides to the corner, and your logo appears on the music's last chord.
@@ -32,14 +34,14 @@ You need:
 
 ### In the page
 Press **Make it yours**. You can upload:
-- a **logo**: PNG or SVG with a transparent background
+- a **logo**: PNG or SVG with a transparent background, or type a **message** instead (up to 24 characters)
 - a **shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture. An SVG outline works too.
 - **music**
 
 After you upload music, the page shows the song and picks the cuts for you. If the logo should pop somewhere else, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them. Everything is saved in your browser only.
 
 ### In the files
-Put your files in `assets/` and point to them in [`config.js`](config.js). That file also sets the title, where the finished shape goes (`placement`: big and cut off in the corner like a TV ident, or all of it on screen), how far it leans, and the default colour.
+Put your files in `assets/` and point to them in [`config.js`](config.js). Its `shapes` list is what the shape picker offers. That file also sets the title, where the finished shape goes (`placement`: big and cut off in the corner like a TV ident, or all of it on screen), how far it leans, and the default colour.
 
 ### With Claude Code
 Open this folder in Claude Code and say **"make it mine"**. The `make-it-mine` skill:
