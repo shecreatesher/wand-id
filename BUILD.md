@@ -1,0 +1,234 @@
+# How Wand ID works (and how to build it yourself)
+
+This guide explains every part of the app, the numbers that matter, and why they are what they are. It's written so that you, or an AI coding assistant, could rebuild the app from scratch with no other files. Each section ends with what "working" looks like, and the acceptance checklist at the end sums it up.
+
+The whole app is a static web page made of plain JavaScript modules. There is no build step and no server code. Any static file server works.
+
+```
+index.html     the page: camera gate, hint, countdown, buttons, "Make it yours" dialog
+style.css
+config.js      title, logo, shape, music + cut points, tilt, size, default colour
+src/main.js    state machine, finger tracking, layout, drawing
+src/tracker.js camera, MediaPipe hand landmarks + person segmentation, One Euro filter
+src/recognizer.js  $1 recogniser + resample / bbox helpers
+src/shape.js   SVG -> outline points
+src/effects.js neon tube, sparkles, logo drawing, easing
+src/audio.js   music (intro / loop / ending) and synth fallbacks, output stream for recording
+src/recorder.js    MediaRecorder of the canvas + audio
+src/panel.js, src/settings.js   uploads, beat finder, IndexedDB storage
+```
+
+---
+
+## 1. The experience, step by step
+
+The app moves through these states: `idle → countdown → drawing → morph → glide → reveal → done`.
+
+1. **Gate:** a card with **Turn on camera**. A link opens `?debug`, where the mouse replaces the hand.
+2. **idle:** the camera picture is shown in the studio look (section 4). A faint neon trail follows the pen while the pen pose is held. Starting a take:
+   - the OK sign, held 0.4 s (ignored in the first second after a state change), or
+   - the **Start** button.
+3. **countdown:** recording starts immediately, then 3-2-1. Buttons are hidden for the whole take.
+4. **drawing:**
+   - The music starts (intro, then the loop).
+   - While the pen pose is held, the line is drawn.
+   - When the pen is lifted:
+     - If the stroke is big enough (bounding box larger than 0.28 U and path longer than 1.0 U, where U is the short side of the screen), the drawing is finished.
+     - Otherwise it's thrown away and you can start again.
+   - After 20 s with nothing big enough, the app goes back to idle.
+5. **morph:**
+   - The app waits for the music's ending to start, holding the drawn line on screen.
+   - The drawn line then becomes the clean shape at the same spot, over one beat.
+6. **glide:** the clean shape slides and grows into its final place in the bottom corner, on the side you drew, over one beat. The line gets thicker as it goes (×1 → ×2.2).
+7. **reveal:**
+   - There's a sparkle burst along the outline and a white flash that fades over 0.45 s.
+   - The logo pops in at 1 beat + 0.06 s: it scales up with `easeOutBack` over 0.6 s.
+   - The reveal lasts 2 beats.
+8. **done:**
+   - Sparkles keep twinkling along the outline.
+   - 1.2 s later (while the music rings out) the recording stops.
+   - **Save video** and **Again** appear.
+   - Escape cancels a take at any point.
+
+## 2. Camera and models
+
+- **Camera:** `getUserMedia({ video: { facingMode: 'user', width: 1280, height: 720, frameRate: { ideal: 60 } } })`.
+  - At 60 fps the camera's own delay is halved.
+  - The `<video>` element is kept in the layout at 2×2 px with opacity 0, not `display:none`, so iOS keeps delivering frames.
+- **Hand tracking:** MediaPipe Tasks Vision `0.10.14` (`HandLandmarker`).
+  - Loaded from jsDelivr, with the `hand_landmarker` float16 model.
+  - Settings: `runningMode: 'VIDEO'`, `numHands: 1`, and all three confidence thresholds at 0.4.
+  - Try the GPU delegate first, then fall back to CPU.
+  - Only run detection when `video.currentTime` has changed; otherwise reuse the last result.
+- **Person cut-out:** MediaPipe `ImageSegmenter` with `selfie_segmenter` float16, confidence masks.
+  - It runs on a 384-px-wide copy of the frame.
+  - Each mask value `a` maps to alpha with a smoothstep of `(a − 0.15) / 0.45`. The edge is generous, so arms and fingers at the body edge stay in.
+  - It's optional: if it fails to load, the app carries on with the plain camera picture.
+- **Mirroring and screen mapping:** the picture is drawn mirrored with a "cover" fit.
+  - A landmark maps to `x = cw − (ox + p.x·dw)` and `y = oy + p.y·dh`.
+  - The canvas resolution is `min(devicePixelRatio, 1.5 (1.25 on phones), 1280 / longest side)` times the window size. This keeps it fast.
+
+## 3. The pen: tight, low-latency tracking
+
+The pen tip is the midpoint of landmarks 8 (index tip) and 12 (middle tip).
+
+- **Pen pose (draw):**
+  - The index and middle tips are within 0.32 × the hand size. The hand size is the distance from landmark 0 (wrist) to 9 (middle knuckle), measured in video pixels.
+  - Index and middle are straight: the tip is more than 1.15 × the PIP joint's distance from the wrist (pairs 8/6 and 12/10).
+  - Ring (16/14) and pinky (20/18) are *not* straight. The thumb doesn't matter.
+  - The pose must hold 0.12 s to start drawing and be gone for 0.25 s to lift. That way tracking flicker never breaks the line.
+- **OK sign (start):** the thumb tip (4) is within 0.35 × the hand size of the index tip (8), and middle, ring and pinky are straight.
+- **Glitch rejection:** a jump of more than 0.3 U between frames is ignored, for up to 3 frames.
+- **Smoothing:** a One Euro filter per axis.
+  - `minCutoff 1.5`, `beta 0.03`, derivative cutoff 1.
+  - `dt` is at least 1/120 s.
+  - It holds steady when the hand is still and lets go on fast swings.
+- **Prediction (the big one for "tight"):**
+  - Keep a velocity, smoothed with a 60 ms time constant.
+  - Push the tip ahead by 35 ms of that velocity, capped at 0.05 U.
+  - This cancels most of the camera and model delay, so the neon sits on the fingers instead of trailing behind.
+- If the hand is lost for more than 0.4 s, reset the filter and the velocity.
+- In `?debug`, the mouse position is the tip and the mouse button is the pen.
+
+## 4. The studio look
+
+The camera picture stays, but the room fades to a bright white set while the person stays vivid. It's built in steps:
+1. Fill white, then draw the mirrored camera picture with `filter: brightness(1.1) contrast(1.06) saturate(1.45)`.
+2. A "keep the hand" mask at quarter resolution: a circle around every landmark, 0.55 × the hand size in radius, blurred.
+3. A wash mask at quarter resolution:
+   - start fully white
+   - remove the person mask (with a blurred edge of 0.012 U)
+   - add a radial fade to full white towards the corners (starting at 0.6 of the centre-to-corner distance)
+   - remove the hand mask
+4. The wash: a 1/10-scale copy of the room (which blurs it), covered 90 % with white, cut by the wash mask and drawn over the picture.
+5. Bloom: a 1/10-scale copy of the result, screened back on top at 40 %.
+
+Everything else is drawn with normal blending, so it reads on white.
+
+## 5. The neon tube
+
+A path is stroked several times with round caps and joins. Widths are in units of `U / 600` (× the "scale"). From the outside in:
+
+| Layer | Width | Colour | Alpha | Offset |
+|---|---|---|---|---|
+| Blurred aura (`shadowBlur 34`, skipped on phones) | 14 | mid | 0.6 | – |
+| Soft halo | 52, 34, 22 | mid | 0.05, 0.09, 0.14 | – |
+| Edge | 15 | outer (deep) | 1 | – |
+| Body | 11.5 | mid | 1 | −0.7 |
+| Pale band | 6.5 | inner | 0.95 | −1.5 |
+| Hot core | 2.8 | white | 1 | −2.3 |
+
+The negative offsets nudge the inner layers up and to the left. That's what makes it read as a lit, rounded glass tube rather than a flat stripe.
+
+Themes are `{ outer, mid, inner }`:
+- pink: `#a012ff / #e14dff / #ffb8ff`
+- blue: `#2a7bff / #58b8ff / #a8e4ff`
+- green: `#00b84a / #3dff8a / #b5ffcf`
+
+The pen tip gets a radial glow: white in the centre, the mid colour at 0.9 alpha at 20 %, fading out by 34 units.
+
+**Sparkles:**
+- Three kinds:
+  - 40 % twinkling four-point stars
+  - 20 % slow, soft bokeh discs that drift up
+  - 40 % fine dust that falls
+- Each has a drag of 0.12 per second.
+- The star and bokeh art is painted once per theme into small canvases and then stamped. That's far cheaper than gradients per particle.
+- Spawned along the pen while drawing, along the outline during morph and glide, in a burst on landing, and gently while done.
+
+## 6. The shape
+
+- **Source:** `shape.js` takes the first `path`, `polygon`, `polyline`, `circle`, `ellipse` or `rect` in the SVG and puts it in a hidden `<svg>` in the page, so the geometry methods work.
+  - It samples 600 points with `getPointAtLength`, closes the loop and resamples to 128 evenly spaced points.
+  - It centres them on the bounding box and scales so the half-height is 1.
+- **Recognition:** the $1 Unistroke Recognizer, with templates from the outline at 8 start points × 2 directions. Its score is only for debugging. Any big enough stroke counts, because people draw badly in the air and failing them is no fun.
+- **The pose:** the outline is rotated by `tilt` (10°) and mirrored for the right side. Both the shape at the drawing spot and the final shape use this same pose, so going from one to the other is only a slide and a grow, never a turn.
+- **The shape at the drawing spot:** centred on the stroke's bounding box, scaled to the average of the stroke's height and its width-matched height (at least 0.3 U).
+- **No twisting:**
+  - Try both directions and all 128 start offsets of the target outline.
+  - Keep the one with the smallest sum of squared distances to the resampled stroke (every second point is enough).
+  - Reorder the target and the final outline the same way. Then point *i* of the drawing always travels to point *i* of the shape.
+- **The final shape:**
+  - Scaled so its height is `size` (0.8) × the screen height, and at most half the screen wide.
+  - Placed in the bottom corner on the drawing side, 4 % of the height in from the edges.
+
+## 7. Centring the logo (what the eye sees, not the box)
+
+A logo's bounding box has empty corners, and the lines either side of it are rarely symmetric. So:
+1. **Measure the ink:** draw the logo once at 400 px wide. For every second row, record the first and last column with alpha above 128, as fractions.
+2. **Find the edges per row:** at height `y`, intersect the outline's segments.
+   - The inner edge on the left is the right-most crossing left of the centre, plus half the tube's thickness.
+   - The inner edge on the right is the left-most crossing right of the centre, minus half the tube's thickness.
+   - Without crossings, use the screen edges.
+3. **Fit:**
+   - Start at 1.6 R wide (R is the shape's half-height in pixels) and shrink in steps of 0.02 R, down to 0.3 R, until every row of ink sits inside its edges and the logo clears the bottom of the screen.
+   - The box height is 0.43 × the width; the image is fitted inside that box.
+4. **Balance:**
+   - Over all rows, `A = min(inkLeft − edgeLeft)` and `B = min(edgeRight − inkRight)`, written relative to the centre x.
+   - The centre that makes the closest gap equal on both sides is `cx = (B − A) / 2`.
+   - Alternate fit and balance three times.
+5. **Height:**
+   - Try vertical offsets 0, +0.03 R, −0.03 R, +0.06 R and so on, up to ±0.3 R.
+   - Keep the first one that makes the logo at least 0.01 R wider. That way it stays in the middle unless moving really helps.
+   - The final size is 0.9 × the biggest that fits.
+
+## 8. Music that drives the animation
+
+- Decode the track once with Web Audio. Play it with one `AudioBufferSourceNode` with `loop = true` and `loopStart` / `loopEnd` set. It starts at 0, so the intro plays once and then the loop repeats with sample accuracy: no gap, no click.
+- **Finish:**
+  - Work out where in the track playback is: (now − start time), unwrapped through the loop.
+  - Then just set `loop = false`. The same sound carries on past `loopEnd` into the ending, exactly as the track was written.
+  - If playback is within 0.1 s of the seam, let it wrap once more first.
+  - The returned wait is how long until the ending starts. The morph starts then, so:
+    - the shape lands on beat 3 of the ending
+    - the logo pops on beat 4 (+0.06 s, where closing chords tend to land)
+- The beat is `60 / bpm`, and every animation duration is in beats.
+- Music plays only during a take. It's stopped on idle and countdown, and when a take is cancelled.
+- **Without music:** synthesised sounds take over:
+  - a soft high shimmer while drawing fast
+  - countdown ticks (880 Hz, then 1320 Hz on go)
+  - a bell chime with sparkles on landing
+- **Cut points must sit on beats,** and nothing should ring across `loopEnd`. Otherwise the seam clicks.
+
+## 9. Recording
+
+- Video: `canvas.captureStream()`, so the clip is exactly what's on screen. The buttons are HTML outside the canvas, so they're never in it.
+- Audio: everything goes through a master gain into both the speakers and a `MediaStreamDestination`, and the recorder records that stream.
+- The microphone is added to the recording only, not the speakers, because that would howl. Echo cancellation keeps the speaker music out of the mic.
+- `MediaRecorder` tries `video/mp4;codecs=avc1.42E01E,mp4a.40.2`, then `video/mp4`, then the WebM types. Use what the browser supports.
+- Recording starts when the countdown starts and stops 1.2 s after the reveal. **Save video** downloads it.
+
+## 10. Make it yours (the panel)
+
+- Uploads: a logo (image), a shape (SVG text, checked with `shapeFromSvg` before it's accepted) and music (decoded to find the beat).
+- **Beat finder:**
+  - An energy envelope at 100 frames a second, keeping only rises.
+  - Autocorrelation over lags of 60–180 BPM, gently weighted towards ~105 BPM.
+  - The BPM is rounded to a whole number when it's within 1.
+  - The phase is the offset whose beats land on the most energy.
+- The suggested loop is 4 beats, ending 3 s before the track ends. The sliders snap to beats.
+- **Hear the seam** plays the last 2 s of the loop, the seam, and the ending.
+- Everything is saved in IndexedDB as one record `{ logo, shape, music, cuts }`, and re-applied on load. **Back to defaults** clears it.
+
+## 11. Performance rules that keep it at 60 fps
+
+- Keep every off-screen helper small: the masks at 1/4 size, the bloom and blur source at 1/10.
+- Pre-render sparkle sprites; never create gradients per particle per frame.
+- Cap the canvas resolution (section 2), and skip the blurred aura on phones.
+- Run the models only on new video frames.
+
+---
+
+## Acceptance checklist
+
+A rebuild is complete when all of these hold:
+1. With the camera, the neon follows the index + middle fingertips tightly, with no visible trailing at normal drawing speed. It draws only while the pen pose is held and stops when the fingers open.
+2. With `?debug`, the mouse does the same: press to draw, release to finish.
+3. A take: OK sign or **Start** → recording + 3-2-1 → drawing with the intro and then the loop playing → lifting the pen → the drawing morphs into the configured shape at the same spot → it glides to the bottom corner on the side drawn → sparkle burst → the logo pops.
+4. The morph starts when the music's ending starts, the shape lands on its beat 3 and the logo on its beat 4.
+5. The logo sits inside the shape, with the closest letters equally far from the neon on the left and on the right, and it never crosses the tube.
+6. Any SVG with one closed outline works as the shape (star, heart, circle…). The morph never twists or spins.
+7. The background is the bright white studio look with the person vivid; the hand is never washed out.
+8. **Save video** gives a clip with picture, music and microphone.
+9. **Make it yours** uploads change the logo, shape and music, survive a reload, and **Back to defaults** restores them.
+10. Runs at about 60 fps on a recent laptop.

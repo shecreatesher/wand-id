@@ -1,0 +1,71 @@
+# Wand ID
+
+Draw a shape in the air with your fingers in front of the webcam. It turns into glowing neon, glides to the corner and reveals your logo, timed to the music. Record the take and save it as a video.
+
+Everything runs in the browser on your own computer. The camera picture never leaves your device.
+
+## Use it
+
+Open the hosted page (link coming soon), or run it yourself:
+
+```bash
+git clone <this repository's URL>
+cd wand-id
+python3 tools/serve.py
+```
+
+Then open **http://localhost:8765** in Chrome and press **Turn on camera**.
+
+1. **Start:** make the OK sign 👌 or tap **Start**. A 3-2-1 countdown runs and recording begins.
+2. **Draw:** hold your index and middle fingers together ✌️ and draw the shape in the air. Draw on the side of the screen where you want it to end up.
+3. **Finish:** open your fingers. The drawing turns into the clean neon shape, glides to the corner, and your logo appears on the music's last chord.
+4. **Save video** downloads the clip, with the music and your microphone.
+
+No camera? Open **http://localhost:8765/?debug** to draw with the mouse instead.
+
+You need:
+- Python 3. It's already on macOS and most Linux; on Windows, install it from python.org.
+- A recent Chrome or Edge.
+- A webcam.
+
+## Make it yours
+
+### In the page
+Press **Make it yours**. You can upload:
+- a **logo**: PNG or SVG with a transparent background
+- a **shape**: an SVG with one closed outline
+- **music**
+
+Then set where the music loops with the sliders and **Hear the seam** to check it. Everything is saved in your browser only.
+
+### In the files
+Put your files in `assets/` and point to them in [`config.js`](config.js). That file also sets the title, how far the shape leans, how big it ends up, and the default colour.
+
+### With Claude Code
+Open this folder in Claude Code and say **"make it mine"**. The `make-it-mine` skill:
+- asks for your logo, shape and music
+- finds the beat and the cut points in your music
+- fills in `config.js`
+- checks that everything works
+
+### How the music is used
+The track needs three parts. Cut them on beats so the seams don't click.
+
+| Part | Plays | In `config.js` |
+|---|---|---|
+| Intro and a phrase | once, when drawing starts | from 0 to `loopEnd` |
+| A loop | repeated for as long as you draw | `loopStart` to `loopEnd` |
+| An ending | on the reveal: the shape lands on beat 3 and the logo pops on beat 4 | from `loopEnd` to the end |
+
+The default track was made with [`tools/make_default_music.py`](tools/make_default_music.py), so it's free to use.
+
+## Put your own copy online (free)
+1. Push this folder to a GitHub repository.
+2. In the repository, go to **Settings → Pages**. Set **Source** to *Deploy from a branch*, choose the `main` branch and the `/ (root)` folder, then **Save**.
+3. After a minute your page is live at `https://<your-name>.github.io/<repository>/`. It's served over HTTPS, so the camera works.
+
+## About fan versions
+You can make a version inspired by a TV channel or a film. If you do, use your own files and don't publish someone else's logos, characters or music in your copy of this repository: they belong to their owners. The app itself stays neutral, so everyone brings their own.
+
+## How it works
+See [BUILD.md](BUILD.md): how each part works, the decisions that made it feel good, and enough detail to rebuild it from scratch.
