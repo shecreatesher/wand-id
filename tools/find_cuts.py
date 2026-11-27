@@ -35,9 +35,7 @@ for lag in range(33, 101):
     s *= math.exp(-0.5 * ((6000 / lag - 105) / 40) ** 2)
     if s > best_score:
         best_lag, best_score = lag, s
-bpm = 6000 / best_lag
-if abs(bpm - round(bpm)) < 1:
-    bpm = round(bpm)
+bpm = round(6000 / best_lag)  # the lag is coarser than 1 BPM; music sits on a whole BPM
 beat = 60 / bpm
 phase = max(range(best_lag), key=lambda ph: sum(env[ph::best_lag])) / 100
 hit = max(range(n // 2, max(n // 2 + 1, n - 50)), key=lambda i: env[i]) / 100

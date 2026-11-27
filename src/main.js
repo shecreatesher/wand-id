@@ -209,6 +209,9 @@ function centreLogo(outline, hx, hy, R, widths) {
   }
   best.w *= LOGO_SCALE;
   best.h = best.w * 0.43;
+  // Shrinking moves the letters away from slanted lines unevenly: balance again.
+  cy = best.cy;
+  best.cx = balance(best.w);
   return best;
 }
 

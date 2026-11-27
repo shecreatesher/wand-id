@@ -188,8 +188,8 @@ export function findBeat(buf) {
   // The big hit: the strongest onset in the second half (not the last 0.5 s).
   let hit = Math.floor(n / 2);
   for (let i = Math.floor(n / 2); i < n - 50; i++) if (env[i] > env[hit]) hit = i;
-  // The lag is only measured to 10 ms; most music sits on a whole BPM.
-  let bpm = 6000 / bestLag;
-  if (Math.abs(bpm - Math.round(bpm)) < 1) bpm = Math.round(bpm);
+  // The lag is only measured to 10 ms (coarser than 1 BPM), and most music
+  // sits on a whole BPM, so round to the nearest one.
+  const bpm = Math.round(6000 / bestLag);
   return { beat: 60 / bpm, phase: bestPhase / 100, hit: hit / 100 };
 }

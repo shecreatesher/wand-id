@@ -171,7 +171,8 @@ A logo's bounding box has empty corners, and the lines either side of it are rar
 5. **Height:**
    - Try vertical offsets 0, +0.03 R, −0.03 R, +0.06 R and so on, up to ±0.3 R.
    - Keep the first one that makes the logo at least 0.01 R wider. That way it stays in the middle unless moving really helps.
-   - The final size is 0.9 × the biggest that fits.
+   - The final size is 0.9 × the biggest that fits; then balance once more at that size.
+   - If nothing fits, use the smallest width tried (0.3 R).
 
 ## 8. Music that drives the animation
 
@@ -205,7 +206,7 @@ A logo's bounding box has empty corners, and the lines either side of it are rar
 - **Beat finder:**
   - An energy envelope at 100 frames a second, keeping only rises.
   - Autocorrelation over lags of 60–180 BPM, gently weighted towards ~105 BPM.
-  - The BPM is rounded to a whole number when it's within 1.
+  - The BPM is rounded to the nearest whole number (the lag is measured in 10 ms steps, coarser than 1 BPM).
   - The phase is the offset whose beats land on the most energy.
 - The suggested cut: the ending starts 3 beats before the track's big hit (the strongest onset in its second half, ignoring the last 0.5 s), so the hit lands on beat 4 with the logo. The loop is the 4 beats before that. The sliders snap to beats. `tools/find_cuts.py` does the same from the command line.
 - **Hear the seam** plays the last 2 s of the loop, the seam, and the ending.
@@ -217,6 +218,103 @@ A logo's bounding box has empty corners, and the lines either side of it are rar
 - Pre-render sparkle sprites; never create gradients per particle per frame.
 - Cap the canvas resolution (section 2), and skip the blurred aura on phones.
 - Run the models only on new video frames.
+
+## 12. Exact numbers and small decisions
+
+This section is the reference for everything the sections above leave open.
+
+**States and timing**
+- **Countdown:** 1 s per number (3, 2, 1), then drawing starts.
+- **Idle trail:** the pen points from the last 0.6 s, drawn at 0.7 alpha.
+- **Morph:** 1 beat, from the resampled drawing to the clean shape. It's drawn as an open line until 60 % through, then closed.
+- **Glide:** 1 beat.
+- **Reveal:** 2 beats.
+- **Without music:** the beat is 2/3 s (90 BPM).
+- **"Big enough":** the *longer side* of the stroke's bounding box is over 0.28 U, and the stroke's path is over 1.0 U long.
+- **Timeout:** 20 s, counted from the start of the drawing state.
+
+**Debug mode**
+- The background is plain white; there's no camera picture.
+- The mouse position is used raw: no filter, no prediction.
+- The pen goes down and up the instant the button does.
+
+**Shape at the drawing spot**
+- `pb` is the bounding box of the tilted outline, `b` the stroke's bounding box.
+- Scale: `s = max(0.3 U, (b.h + b.w · pb.h / pb.w) / 2) / pb.h`. The 0.3 U is the full height.
+
+**Tilt**
+- For the left side, rotate each point with `x' = x·cos θ − y·sin θ`, `y' = x·sin θ + y·cos θ` (θ = tilt, y down).
+- For the right side, use the same and then negate `x'`.
+
+**Final placement**
+- **R** is pixels per outline unit. The untilted outline is 2 units tall, so R = the final height ÷ the tilted box's height.
+- **"The shape's centre"** is the centre of the tilted outline's bounding box, on screen.
+- **Edge margin:** `0.04 · ch + 0.5 · 15 · 2.2 · (U/600) · 1.4`. That's 4 % plus half the thickest tube.
+- **Buttons:** after a take, the buttons move to the half of the screen away from the shape, so they never cover the logo.
+
+**Sparkles** (sizes and speeds are × the canvas pixel scale)
+- **Star:** 5–16 px, lives 0.5–1.4 s, gravity +30 px/s².
+  - It twinkles: `0.45 + 0.55·|sin(7t + phase)|` scales both its size and its alpha.
+- **Bokeh:** 5–17 px, lives 1.2–2.1 s, speed × 0.35, gravity −12 px/s² (drifts up).
+- **Dust:** 0.8–2.6 px, lives 0.5–1.4 s, gravity +70 px/s².
+- **Launch:** a random direction, at `speed × (0.2…1.0)`.
+- **Drag:** every frame, `v *= 0.12^dt`. So the speed falls to 12 % per second.
+- **Fade:** `min(1, 1.6 · life / maxLife)`.
+- **Cap:** 420 particles at once (180 on phones). The oldest goes first.
+- **Spawning:**
+  - **Pen:** `min(4, 1 + floor(speed / 0.6U))` per frame, at speed 0.18 U.
+  - **Morph:** 2 per frame on the outline.
+  - **Glide:** 3 per frame on the outline.
+  - **Landing:** 2 per outline point, at speed 0.7 U.
+  - **Reveal:** 2 per frame, spread ±0.1 R.
+  - **Done:** 1 per frame, spread ±0.12 R.
+
+**Models**
+- **MediaPipe bundle:** `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs`, with the wasm from the same path + `/wasm`.
+- **Hand model:** `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`
+- **Person model:** `https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite`
+
+**Phones**
+- "A phone" means `matchMedia('(pointer: coarse)')`.
+
+**Pen velocity**
+- Measured from the *filtered* positions.
+
+**Beat finder weighting**
+- The tempo score is multiplied by `exp(−0.5 · ((bpm − 105) / 40)²)`.
+
+**Music**
+- Compressed formats (MP3, AAC) can add a few tens of milliseconds of encoder delay at the start. That's fine as long as no note rings across `loopEnd`.
+- For sample-exact cuts, use WAV.
+
+**Microphone**
+- Asked for right after the camera has started, on its own, so the app still works if it's refused.
+
+**Saving**
+- **Panel and storage:**
+  - Sliders range from 0 to the track length, in steps of 0.001 s.
+  - IndexedDB database `wand-id`, store `settings`, key `mine`.
+- **Saved video:** named `wand-id.mp4` (or `.webm`).
+
+**config.js**
+
+```js
+export default {
+  title: 'Wand ID',
+  logo: 'assets/logo.svg',
+  shape: 'assets/shape.svg',
+  music: { url: 'assets/music.mp3', bpm: 90, loopStart: 4.0, loopEnd: 6.666667 }, // or null
+  tilt: 10,          // degrees
+  size: 0.8,         // final shape height, fraction of the screen height
+  defaultTheme: 'pink',
+};
+```
+
+**A test hook makes all of this checkable without a camera**
+- Expose `window.__wand` with:
+  - `state`, `outline` and `layout`
+  - `step(ms)`, which runs one frame at a given time, so a script can drive frames even when the tab is hidden
+- Drive the drawing in `?debug` with synthetic PointerEvents on the canvas.
 
 ---
 
