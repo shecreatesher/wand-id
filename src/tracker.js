@@ -12,7 +12,12 @@ const MODEL =
 // Some phones never finish setting up the GPU version (no error, it just
 // hangs), so each GPU attempt gets a time limit before the CPU version is
 // tried instead.
-const GPU_WAIT_MS = 12000;
+// Whichever worked is remembered, so a phone that needed the CPU version
+// goes straight to it next time.
+const GPU_WAIT_MS = 8000;
+const PREF = 'wand-delegate';
+const prefers = () => { try { return localStorage.getItem(PREF); } catch { return null; } };
+const remember = (d) => { try { localStorage.setItem(PREF, d); } catch { /* private mode */ } };
 const withTimeout = (promise, ms) =>
   Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timed out')), ms))]);
 
@@ -50,7 +55,7 @@ export class Tracker {
 
   // Person cut-out for the white studio background. Optional: if it fails to
   // load, the app carries on with the plain camera picture.
-  async loadSegmenter(ImageSegmenter, fileset) {
+  async loadSegmenter(ImageSegmenter, fileset, pref) {
     const make = (delegate) =>
       ImageSegmenter.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: SEG_MODEL, delegate },
@@ -59,6 +64,7 @@ export class Tracker {
         outputConfidenceMasks: true,
       });
     try {
+      if (pref === 'CPU') throw new Error('this device uses the CPU version');
       this.segmenter = await withTimeout(make('GPU'), GPU_WAIT_MS);
     } catch {
       try { this.segmenter = await withTimeout(make('CPU'), GPU_WAIT_MS * 2); } catch { this.segmenter = null; }
@@ -109,12 +115,17 @@ export class Tracker {
         minHandPresenceConfidence: 0.4,
         minTrackingConfidence: 0.4,
       });
-    try {
-      this.landmarker = await withTimeout(make('GPU'), GPU_WAIT_MS);
-    } catch {
-      this.landmarker = await make('CPU');
+    if (prefers() !== 'CPU') {
+      try {
+        this.landmarker = await withTimeout(make('GPU'), GPU_WAIT_MS);
+        remember('GPU');
+      } catch { /* falls through to the CPU version */ }
     }
-    this.loadSegmenter(ImageSegmenter, fileset);
+    if (!this.landmarker) {
+      this.landmarker = await make('CPU');
+      remember('CPU');
+    }
+    this.loadSegmenter(ImageSegmenter, fileset, prefers());
   }
 
   detect(nowMs) {

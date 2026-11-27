@@ -768,18 +768,31 @@ if (DEBUG) {
   window.addEventListener('pointercancel', () => { pointer.down = false; });
 }
 
+// Start downloading the hand tracker as soon as the page opens, so it is
+// (nearly) ready by the time the camera is allowed. A failed load is tried
+// again on the button press.
+let modelLoad = null;
+const modelReady = () => {
+  if (!modelLoad) modelLoad = tracker.loadModel().catch((err) => { modelLoad = null; throw err; });
+  return modelLoad;
+};
+if (!DEBUG) modelReady().catch(() => { /* reported when the button is pressed */ });
+
 ui.enable.addEventListener('click', async () => {
   ui.enable.disabled = true;
   sound.init(); // starts decoding the music while the models load
   try {
     ui.gateMsg.textContent = 'Starting camera…';
+    // The hand tracker has been loading since the page opened; the camera
+    // starts alongside it.
+    const ready = modelReady();
     await tracker.startCamera();
     ui.gateMsg.textContent = 'Loading hand tracking…';
     // Phones can take a while the first time (the model is a few MB).
     const slow = setTimeout(() => {
       ui.gateMsg.textContent = 'Still loading hand tracking… on a phone the first time can take up to a minute.';
     }, 8000);
-    try { await tracker.loadModel(); } finally { clearTimeout(slow); }
+    try { await ready; } finally { clearTimeout(slow); }
     ui.gate.hidden = true;
     tutorial.maybeShow();
     // The mic is asked for on its own, so the app still works without it.
