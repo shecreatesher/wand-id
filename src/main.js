@@ -376,10 +376,10 @@ function readTip(ms, dt) {
 // ---------- state machine ----------
 
 const HINTS = {
-  idle: 'Make the OK sign 👌 (or tap Start), then draw with index + middle together',
+  idle: '👌 to start',
   countdown: 'Get ready…',
-  drawing: 'Index + middle fingers together ✌️ to draw the shape, open them when done',
-  done: 'Magic! OK sign 👌 or Again for another take',
+  drawing: 'Draw the shape',
+  done: 'Magic! 👌 for another take',
 };
 
 function setState(next, hint) {
