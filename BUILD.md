@@ -208,8 +208,8 @@ A logo's bounding box has empty corners, and the lines either side of it are rar
   - Autocorrelation over lags of 60–180 BPM, gently weighted towards ~105 BPM.
   - The BPM is rounded to the nearest whole number (the lag is measured in 10 ms steps, coarser than 1 BPM).
   - The phase is the offset whose beats land on the most energy.
-- The suggested cut: the ending starts 3 beats before the track's big hit (the strongest onset in its second half, ignoring the last 0.5 s), so the hit lands on beat 4 with the logo. The loop is the 4 beats before that. The sliders snap to beats. `tools/find_cuts.py` does the same from the command line.
-- **Hear the seam** plays the last 2 s of the loop, the seam, and the ending.
+- The suggested cut: the ending starts 3 beats before the track's big hit (the strongest onset in its second half, ignoring the last 0.5 s), so the hit lands on beat 4 with the logo. The loop is the 4 beats before that. The panel draws the waveform with the loop shaded and a pink line where the logo pops. Tapping the waveform moves the pop to the strongest onset within 0.25 s of the tap; **Earlier**/**Later** move it by a beat; **Short**/**Long** make the loop 1 or 2 bars (4 or 8 beats). The cut points follow: ending = pop − 3 beats, snapped to the beat grid; loop start = ending − 4 × bars beats. The exact numbers sit in a collapsed *Exact numbers* section, with sliders that snap to beats. `tools/find_cuts.py` does the same from the command line.
+- **Hear it** plays the last 2 s of the loop, the seam, and the ending.
 - Everything is saved in IndexedDB as one record `{ logo, shape, music, cuts }`, and re-applied on load. **Back to defaults** clears it.
 
 ## 11. Performance rules that keep it at 60 fps

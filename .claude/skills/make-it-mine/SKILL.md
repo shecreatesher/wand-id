@@ -37,7 +37,7 @@ Count the ending's first beat as beat 1. The shape lands on beat 3 and the logo 
    - everything is snapped to the beat grid
 2. If ffmpeg isn't installed, the page has the same finder: **Make it yours** → upload the song, and read the suggested numbers. Uploads in the panel only take effect after **Save**, and only in that browser.
 3. If the user knows better (for example "the ending starts at 0:42"), use their numbers, snapped to the beat.
-4. Ask the user to check it by ear: page → **Make it yours** → upload the song → type the two numbers → **Hear the seam**. The loop should flow into itself and into the ending with no jump. Adjust by whole beats if needed.
+4. Ask the user to check it by ear: page → **Make it yours** → upload the song → check the pink "logo" line sits on the big hit (tap the song to move it) → **Hear it**. Under *Exact numbers* they can type the two numbers instead. The loop should flow into itself and into the ending with no jump. Adjust by whole beats if needed.
 
 ## 4. Write config.js
 Only change these values: `title`, `logo`, `shape`, `music` (`url`, `bpm`, `loopStart`, `loopEnd`, or `null`) and `defaultTheme`. Keep the comments.

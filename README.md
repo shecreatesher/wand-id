@@ -36,7 +36,7 @@ Press **Make it yours**. You can upload:
 - a **shape**: an SVG with one closed outline
 - **music**
 
-Then set where the music loops with the sliders and **Hear the seam** to check it. Everything is saved in your browser only.
+After you upload music, the page shows the song and picks the cuts for you. If the logo should pop somewhere else, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them. Everything is saved in your browser only.
 
 ### In the files
 Put your files in `assets/` and point to them in [`config.js`](config.js). That file also sets the title, how far the shape leans, how big it ends up, and the default colour.

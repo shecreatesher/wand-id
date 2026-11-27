@@ -199,3 +199,13 @@ body[data-busy="1"] .bar { display: none; }
 .mine .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .mine-cuts { border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 12px; }
 .mine-msg { min-height: 1.2em; font-size: 13px; opacity: 0.85; }
+
+.mine-step { margin: 4px 0 8px; font-size: 14px; }
+.mine-wave { display: block; width: 100%; height: 90px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); cursor: pointer; margin: 0 0 8px; touch-action: none; }
+.mine-legend { font-size: 12px; opacity: 0.75; display: inline-flex; align-items: center; gap: 6px; }
+.mine-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.mine-legend .sw.loop { background: rgba(80, 160, 255, 0.45); }
+.mine-legend .sw.pop { background: #ff5fd2; width: 3px; }
+.mine .seg .btn.on { background: #3478f6; border-color: #3478f6; }
+.mine-adv { margin: 4px 0 8px; font-size: 13px; }
+.mine-adv summary { cursor: pointer; opacity: 0.75; margin: 0 0 10px; }

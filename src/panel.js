@@ -65,33 +65,110 @@ export function initPanel(sound) {
     try {
       await useMusic(file, null);
       draft.music = file;
-      say(`${describe()} Found about ${Math.round(Number(f.bpm.value))} BPM. Press "Hear the seam" to check the cut.`);
-    } catch {
+      say(`${describe()} The pink line is where the logo pops: tap the song to move it, then press "Hear it".`);
+    } catch (err) {
+      console.error(err);
       say("Couldn't read that file. Try an MP3, M4A or WAV.");
       f.music.value = '';
     }
   });
 
-  // Decodes the track, finds its beat and sets up the sliders. With no saved
-  // cuts, it suggests the ending so its big hit (the strongest onset in the
-  // second half) lands on beat 4, where the logo pops, and a 4-beat loop
-  // before that.
+  // The simple controls: you pick where the logo pops (the song's big hit)
+  // and a short or long loop; the cut points follow. The ending starts 3
+  // beats before the pop (the shape lands on beat 3, the logo on beat 4) and
+  // the loop is 1 or 2 bars of 4 beats before that.
+  let peaks = null;   // the waveform, one [min, max] pair per column
+  let env = null;     // onset strength, 100 a second, for snapping taps
+  let bars = 1;
+
   async function useMusic(blob, cuts) {
     const buf = await sound.ctx.decodeAudioData(await blob.arrayBuffer());
     duration = buf.duration;
     grid = findBeat(buf);
+    env = grid.env;
+    peaks = wavePeaks(buf, 600);
     if (cuts) grid.beat = 60 / cuts.bpm;
-    const bpm = cuts ? cuts.bpm : 60 / grid.beat;
-    let end = cuts ? cuts.loopEnd : snap(Math.max(grid.beat * 4, grid.hit - 3 * grid.beat));
-    let start = cuts ? cuts.loopStart : snap(end - 4 * grid.beat);
-    f.bpm.value = bpm.toFixed(1);
+    f.bpm.value = (cuts ? cuts.bpm : 60 / grid.beat).toFixed(1);
     for (const r of [f.start, f.end]) { r.max = duration.toFixed(3); r.step = '0.001'; }
-    set(start, end);
+    if (cuts) {
+      set(cuts.loopStart, cuts.loopEnd);
+      bars = Math.round((cuts.loopEnd - cuts.loopStart) / (4 * grid.beat));
+    } else {
+      bars = 1;
+      fromPop(grid.hit);
+    }
     f.cuts.hidden = false;
+    showBars();
     sound.setCuts(readCuts());
     // Plays the uploaded track in previews before it is saved.
     sound.music = buf;
+    requestAnimationFrame(draw);
   }
+
+  // Sets the cuts from where the logo should pop.
+  function fromPop(at) {
+    const b = grid.beat, need = (3 + 4 * bars) * b;
+    at = Math.min(Math.max(at, need), duration);
+    const end = snap(at - 3 * b);
+    set(Math.max(0, end - 4 * bars * b), end);
+    sound.setCuts(readCuts());
+    draw();
+  }
+  const pop = () => Number(f.end.value) + 3 * grid.beat;
+
+  function showBars() {
+    for (const btn of dlg.querySelectorAll('[data-bars]')) {
+      btn.classList.toggle('on', Number(btn.dataset.bars) === bars);
+    }
+  }
+  for (const btn of dlg.querySelectorAll('[data-bars]')) {
+    btn.addEventListener('click', () => { bars = Number(btn.dataset.bars); showBars(); fromPop(pop()); });
+  }
+  $('mEarlier').addEventListener('click', () => fromPop(pop() - grid.beat));
+  $('mLater').addEventListener('click', () => fromPop(pop() + grid.beat));
+
+  // A tap picks the strongest onset within a quarter second, so it lands on
+  // the hit itself rather than wherever the finger was.
+  const wave = $('mWave');
+  wave.addEventListener('pointerdown', (e) => {
+    if (!grid) return;
+    const r = wave.getBoundingClientRect();
+    let t = ((e.clientX - r.left) / r.width) * duration;
+    const i0 = Math.round(t * 100);
+    let best = i0;
+    for (let i = Math.max(0, i0 - 25); i < Math.min(env.length, i0 + 25); i++) {
+      if (env[i] > (env[best] || 0)) best = i;
+    }
+    fromPop(best / 100);
+  });
+
+  function draw() {
+    if (!peaks || f.cuts.hidden) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = wave.clientWidth, h = wave.clientHeight;
+    if (!w) return;
+    wave.width = w * dpr; wave.height = h * dpr;
+    const g = wave.getContext('2d');
+    g.scale(dpr, dpr);
+    const x = (t) => (t / duration) * w;
+    const { loopStart, loopEnd } = readCuts();
+    g.fillStyle = 'rgba(80, 160, 255, 0.35)';
+    g.fillRect(x(loopStart), 0, x(loopEnd) - x(loopStart), h);
+    g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    const n = peaks.length / 2;
+    for (let i = 0; i < n; i++) {
+      const lo = peaks[2 * i], hi = peaks[2 * i + 1];
+      const px = (i / n) * w;
+      g.fillRect(px, h / 2 - hi * h * 0.45, Math.max(1, w / n), (hi - lo) * h * 0.45 || 1);
+    }
+    const px = x(pop());
+    g.fillStyle = '#ff5fd2';
+    g.fillRect(px - 1.5, 0, 3, h);
+    g.font = '600 11px system-ui, sans-serif';
+    g.textAlign = px > w - 40 ? 'right' : 'left';
+    g.fillText('logo', px + (px > w - 40 ? -5 : 5), 12);
+  }
+  new ResizeObserver(draw).observe(wave);
 
   const snap = (t) => {
     if (!grid || !f.snap.checked) return t;
@@ -107,6 +184,7 @@ export function initPanel(sound) {
     loopStart: Number(f.start.value),
     loopEnd: Number(f.end.value),
   });
+  // The exact numbers, for anyone who wants them.
   const onCut = (src) => () => {
     let start = Number(src === 'n' ? f.startN.value : f.start.value);
     let end = Number(src === 'n' ? f.endN.value : f.end.value);
@@ -114,12 +192,14 @@ export function initPanel(sound) {
     if (end <= start) end = start + (grid ? grid.beat : 0.5);
     set(start, end);
     sound.setCuts(readCuts());
+    draw();
   };
   for (const el of [f.start, f.end]) el.addEventListener('input', onCut('r'));
   for (const el of [f.startN, f.endN]) el.addEventListener('change', onCut('n'));
   f.bpm.addEventListener('change', () => {
     if (grid) grid.beat = 60 / (Number(f.bpm.value) || 90);
     sound.setCuts(readCuts());
+    draw();
   });
 
   f.preview.addEventListener('click', () => {
@@ -191,5 +271,23 @@ export function findBeat(buf) {
   // The lag is only measured to 10 ms (coarser than 1 BPM), and most music
   // sits on a whole BPM, so round to the nearest one.
   const bpm = Math.round(6000 / bestLag);
-  return { beat: 60 / bpm, phase: bestPhase / 100, hit: hit / 100 };
+  return { beat: 60 / bpm, phase: bestPhase / 100, hit: hit / 100, env };
+}
+
+// Min and max of the first channel in each of n columns, for drawing.
+function wavePeaks(buf, n) {
+  const ch = buf.getChannelData(0), per = Math.max(1, Math.floor(ch.length / n));
+  const out = new Float32Array(2 * n);
+  let top = 1e-6;
+  for (let i = 0; i < n; i++) {
+    let lo = 0, hi = 0;
+    for (let j = i * per; j < (i + 1) * per && j < ch.length; j += 4) {
+      const v = ch[j];
+      if (v < lo) lo = v; else if (v > hi) hi = v;
+    }
+    out[2 * i] = lo; out[2 * i + 1] = hi;
+    top = Math.max(top, hi, -lo);
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= top;
+  return out;
 }
