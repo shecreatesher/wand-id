@@ -214,7 +214,8 @@ body[data-busy="1"] .bar { display: none; }
 /* "How to draw": two moves, played once before the first take. */
 .tut { position: fixed; inset: 0; z-index: 20; background: radial-gradient(ellipse at 50% 40%, #141a3a 0%, #05060f 70%); }
 .tut[hidden] { display: none; }
-.tut-skip { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px; border-color: rgba(255, 255, 255, 0.45); }
+/* Above the scrolling content layer, which covers the whole screen. */
+.tut-skip { position: absolute; z-index: 2; top: calc(16px + env(safe-area-inset-top)); right: 16px; border-color: rgba(255, 255, 255, 0.45); }
 .tut-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; padding: calc(64px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; }
 .tut-title { margin: 0; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
 .tut-stage { width: min(560px, 100%); min-height: 300px; display: grid; touch-action: pan-y; }
