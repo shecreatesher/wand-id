@@ -1,7 +1,7 @@
 // "How to draw": a short demo of the two moves (OK sign to start, two
 // fingers up to draw), played once before the first take and again from
-// the "How to draw" button. It plays on by itself, and Next, Back, the
-// dots, swiping or the arrow keys step through it by hand. Skip or Esc
+// the info button (i) in the corner. It plays on by itself, and the arrows,
+// the dots, swiping or the arrow keys step through it by hand. Skip or Esc
 // closes it at any time, and once closed it doesn't play on its own again.
 
 const SEEN = 'wand-tutorial-seen';
@@ -87,7 +87,7 @@ export function initTutorial(getOutline) {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(i + (dx < 0 ? 1 : -1));
   });
   stage.addEventListener('pointercancel', () => { sx = null; });
-  $('howTo').addEventListener('click', open);
+  $('help').addEventListener('click', open);
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return;
     if (e.key === 'Escape') close();

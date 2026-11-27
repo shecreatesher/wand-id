@@ -21,7 +21,7 @@ const ctx = canvas.getContext('2d');
 const video = $('cam');
 const ui = {
   hint: $('hint'), count: $('count'), gate: $('gate'), gateMsg: $('gateMsg'),
-  enable: $('enable'), start: $('start'), save: $('save'), shapes: $('shapes'),
+  enable: $('enable'), start: $('start'), save: $('save'), shapes: $('shapes'), nudge: $('nudge'),
   swatches: $('swatches'),
 };
 
@@ -389,6 +389,8 @@ const HINTS = {
 function setState(next, hint) {
   state = next;
   stateAt = now;
+  ui.nudge.hidden = true;
+  idleWithHand = 0;
   ui.hint.textContent = hint ?? HINTS[next] ?? '';
   ui.count.hidden = next !== 'countdown';
   ui.start.textContent = next === 'done' ? 'Again' : 'Start';
@@ -436,6 +438,19 @@ function isOkSign(lm) {
   // Straight finger: its tip is well beyond its middle joint from the wrist.
   return [[12, 10], [16, 14], [20, 18]].every(([tipJ, pip]) => d(0, tipJ) > 1.15 * d(0, pip));
 }
+
+// "Need a hand?": offered when someone seems stuck, i.e. their hand has
+// been in view for 10 s without starting a take (once per visit), or two
+// drawings in a row couldn't be followed.
+const STUCK_AFTER = 10;
+let idleWithHand = 0, failedTakes = 0, nudgedIdle = false;
+function showNudge() { if (!tutorial.open) ui.nudge.hidden = false; }
+function watchStuck(dt) {
+  if (DEBUG || nudgedIdle || state !== 'idle' || !ui.gate.hidden || tutorial.open) return;
+  if (handLm) idleWithHand += dt;
+  if (idleWithHand >= STUCK_AFTER) { nudgedIdle = true; showNudge(); }
+}
+ui.nudge.addEventListener('click', () => { ui.nudge.hidden = true; tutorial.show(); });
 
 let okSince = null;
 function watchOkSign() {
@@ -495,6 +510,7 @@ function reorder(pts, { dir, shift }) {
 }
 
 function complete() {
+  failedTakes = 0;
   lastScore = recognize(stroke); // how close the drawing was to the shape, for debugging
   const from = resample(stroke, POINTS);
   const b = bbox(stroke);
@@ -553,6 +569,7 @@ function update(dt) {
     if (t > DRAW_TIMEOUT) {
       if (strokeIsBig()) return complete();
       setState('idle', DEBUG ? 'Too small. Tap Start and draw bigger' : "I couldn't follow your hand. Tap Start to retry");
+      if (++failedTakes >= 2) showNudge();
     }
   } else if (state === 'morph') {
     edgeSparkles(lerpPts(shape.from, shape.target, easeInOut(clamp01(t / MORPH))), 2);
@@ -732,6 +749,7 @@ function frame(ms) {
   tip = readTip(ms, dt);
   watchPen();
   watchOkSign();
+  watchStuck(dt);
   update(dt);
   sparkles.update(dt);
   render();

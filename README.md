@@ -14,7 +14,7 @@ cd wand-id
 python3 tools/serve.py
 ```
 
-Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the **How to draw** button replays it.
+Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the small **ⓘ** button in the top-right corner replays it. If you seem stuck, a **Need a hand?** link offers it too.
 
 Pick a shape (★ ♥ 💬) and a colour at the bottom of the screen, then:
 

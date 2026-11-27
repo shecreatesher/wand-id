@@ -297,3 +297,46 @@ body[data-busy="1"] .bar { display: none; }
 .mine .row.seg { display: inline-flex; gap: 0; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); }
 .mine .seg .btn { min-width: 0; padding: 5px 14px; font-size: 13px; font-weight: 600; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: rgba(255, 255, 255, 0.7); }
 .mine .seg .btn.on { background: rgba(255, 255, 255, 0.92); color: #10142e; border-color: transparent; }
+
+/* How to draw: a small info button in the corner, and a nudge when stuck. */
+.help-btn {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 14px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 20, 50, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font: italic 700 17px/1 Georgia, "Times New Roman", serif;
+  cursor: pointer;
+}
+.help-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body[data-busy="1"] .help-btn { display: none; }
+.nudge {
+  position: fixed;
+  top: calc(62px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(225, 77, 255, 0.6);
+  background: rgba(15, 20, 50, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 0 16px rgba(225, 77, 255, 0.45);
+  cursor: pointer;
+  animation: nudge-in 0.4s ease-out;
+}
+.nudge b { color: #f6c8ff; text-decoration: underline; text-underline-offset: 3px; }
+.nudge[hidden] { display: none; }
+@keyframes nudge-in { from { opacity: 0; transform: translate(-50%, -6px); } }
