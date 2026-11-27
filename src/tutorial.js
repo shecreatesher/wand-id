@@ -1,7 +1,8 @@
 // "How to draw": a short demo of the two moves (OK sign to start, two
 // fingers up to draw), played once before the first take and again from
-// the "How to draw" button. Skip or Esc closes it at any time, and once it
-// has been closed it doesn't play on its own again.
+// the "How to draw" button. It plays on by itself, and Next, Back, the
+// dots, swiping or the arrow keys step through it by hand. Skip or Esc
+// closes it at any time, and once closed it doesn't play on its own again.
 
 const SEEN = 'wand-tutorial-seen';
 const STEP_MS = 3600;
@@ -11,27 +12,38 @@ const $ = (id) => document.getElementById(id);
 export function initTutorial(getOutline) {
   const box = $('tut');
   const steps = [...box.querySelectorAll('.tut-step')];
-  const dots = [...box.querySelectorAll('.tut-dots b')];
-  let i = 0, timer = null;
+  const dots = [...box.querySelectorAll('.tut-dots button')];
+  const back = $('tutBack'), next = $('tutNext');
+  let i = 0, timer = null, auto = true;
 
   function go(n) {
-    i = n;
+    i = Math.max(0, Math.min(steps.length - 1, n));
     steps.forEach((s, k) => {
       s.classList.remove('on');
       void s.offsetWidth; // restarts the drawing animation
       s.classList.toggle('on', k === i);
     });
-    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    dots.forEach((d, k) => {
+      d.classList.toggle('on', k === i);
+      d.setAttribute('aria-selected', String(k === i));
+    });
+    back.hidden = i === 0;
+    // The last step has its own buttons (Let's go / Watch again).
+    next.hidden = i === steps.length - 1;
     clearTimeout(timer);
-    // Stays on the last step until they choose.
-    if (i < steps.length - 1) timer = setTimeout(() => go(i + 1), STEP_MS);
+    // Plays on by itself until the person steps through it themselves, and
+    // stays on the last step until they choose.
+    if (auto && i < steps.length - 1) timer = setTimeout(() => go(i + 1), STEP_MS);
   }
+  // Stepping by hand stops the automatic advance.
+  const step = (n) => { auto = false; go(n); };
 
   function open() {
     drawShape();
     box.hidden = false;
+    auto = true;
     go(0);
-    $('tutGo').focus({ preventScroll: true });
+    next.focus({ preventScroll: true });
   }
 
   function close() {
@@ -59,10 +71,28 @@ export function initTutorial(getOutline) {
 
   $('tutSkip').addEventListener('click', close);
   $('tutGo').addEventListener('click', close);
-  $('tutAgain').addEventListener('click', () => go(0));
+  $('tutAgain').addEventListener('click', () => { auto = true; go(0); });
+  next.addEventListener('click', () => step(i + 1));
+  back.addEventListener('click', () => step(i - 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => step(k)));
+
+  // Swipe left for the next step, right for the previous one.
+  let sx = null, sy = 0;
+  const stage = box.querySelector('.tut-stage');
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(i + (dx < 0 ? 1 : -1));
+  });
+  stage.addEventListener('pointercancel', () => { sx = null; });
   $('howTo').addEventListener('click', open);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !box.hidden) close();
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') step(i + 1);
+    else if (e.key === 'ArrowLeft') step(i - 1);
   });
 
   let seen = false;

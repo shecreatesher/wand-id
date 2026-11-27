@@ -63,8 +63,14 @@
           <div class="tut-row"><button id="tutGo" class="btn primary">Let's go</button><button id="tutAgain" class="btn">Watch again</button></div>
         </div>
       </div>
-      <p class="tut-esc">Press Esc or tap Skip any time</p>
-      <div class="tut-dots" aria-hidden="true"><b></b><b></b><b></b></div>
+      <div class="tut-nav">
+        <button id="tutBack" class="btn tut-arrow" aria-label="Previous step">‹</button>
+        <div class="tut-dots" role="tablist" aria-label="Steps">
+          <button role="tab" aria-label="Step 1"></button><button role="tab" aria-label="Step 2"></button><button role="tab" aria-label="Step 3"></button>
+        </div>
+        <button id="tutNext" class="btn primary tut-next">Next ›</button>
+      </div>
+      <p class="tut-esc">Swipe, tap Next, or Skip any time</p>
     </div>
   </div>
 
