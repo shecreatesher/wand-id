@@ -22,7 +22,9 @@ export default {
   // Music for a take. The track has three parts:
   //   0 .. loopEnd              intro + phrase, played once when drawing starts
   //   loopStart .. loopEnd      repeated for as long as the drawing takes
-  //   loopEnd .. end            the ending, played on the reveal
+  //   loopEnd .. end            the ending, played when the drawing is done
+  //   reveal                    when the image or message appears (1.2 to 6 s
+  //                             after loopEnd; leave out for 3 beats in)
   // Cut on beats so the seams don't click. Set to null for synthesised sounds.
   music: {
     url: 'assets/music.mp3',

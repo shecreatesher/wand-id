@@ -345,3 +345,6 @@ body[data-busy="1"] .help-btn { display: none; }
 .mine button, .mine-wave { -webkit-user-select: none; user-select: none; }
 .mine-legend .sw.head { background: #fff; width: 2px; }
 p.mine-legend { margin: -4px 0 12px; display: flex; flex-wrap: wrap; }
+.mine-wave { height: 110px; touch-action: none; }
+.mine .k-loop { color: #8cc4ff; font-weight: 600; }
+.mine .k-pop { color: #ff7fdc; font-weight: 600; }

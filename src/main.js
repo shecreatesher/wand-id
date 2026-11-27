@@ -68,14 +68,20 @@ useOutline(OUTLINE);
 
 // Timings (seconds) and thresholds (fractions of the short screen side, U).
 const COUNTDOWN = 3;
-// The finale runs on the music's beat: morph for one beat, glide for one so
-// the shape lands on beat 3 of the ending and the logo pops on beat 4.
+// The finale fills the time from the start of the music's ending to the
+// reveal moment, in three equal parts: morph, glide, then the image or
+// message pops. With the default reveal (3 beats into the ending, plus a
+// hair where a closing chord tends to land) each part is one beat, so the
+// shape lands on beat 3 and the image pops on beat 4. The gap is kept
+// between 1.2 and 6 seconds.
 let MORPH, GLIDE, REVEAL, LOGO_AT;
-function setTimings(beat) {
-  MORPH = beat; GLIDE = beat; REVEAL = 2 * beat;
-  LOGO_AT = beat + 0.06; // a hair after the beat, where a closing chord tends to land
+function setTimings(gap) {
+  const unit = (Math.min(6, Math.max(1.2, gap)) - 0.06) / 3;
+  MORPH = unit; GLIDE = unit;
+  LOGO_AT = unit + 0.06;
+  REVEAL = Math.max(2 * unit, LOGO_AT + 0.7);
 }
-setTimings(sound.beat);
+setTimings(sound.reveal - sound.loopEnd);
 const RING_OUT = 1.2; // seconds the clip keeps running after the logo, while the music rings out
 const OK_HOLD = 0.4;  // seconds the OK sign is held to start
 const DRAW_TIMEOUT = 20;
@@ -872,7 +878,7 @@ async function applySettings() {
   }
   const cuts = saved.music ? saved.cuts : CONFIG.music;
   if (cuts) sound.setCuts(cuts);
-  setTimings(sound.beat);
+  setTimings(sound.reveal - sound.loopEnd);
   sound.loadMusic(saved.music ? await saved.music.arrayBuffer() : CONFIG.music && CONFIG.music.url);
 }
 window.addEventListener('wand-settings', applySettings);

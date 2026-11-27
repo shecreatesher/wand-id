@@ -152,7 +152,7 @@ export function initPanel(sound) {
     try {
       await useMusic(file, null);
       draft.music = file;
-      say(`${describe()} The pink line is where your image or message appears: tap the song to move it, then press "Hear it".`);
+      say(`${describe()} Press Play, then drag the blue loop and the pink pin if you want them somewhere else.`);
     } catch (err) {
       console.error(err);
       say("Couldn't read that file. Try an MP3, M4A or WAV.");
@@ -160,13 +160,15 @@ export function initPanel(sound) {
     }
   });
 
-  // The simple controls: you pick where the logo pops (the song's big hit)
-  // and a short or long loop; the cut points follow. The ending starts 3
-  // beats before the pop (the shape lands on beat 3, the logo on beat 4) and
-  // the loop is 1 or 2 bars of 4 beats before that.
+  // The song as a picture you work on directly, like a video editor's
+  // audio track: the blue loop (drag either edge, or the middle to move it)
+  // and the pink pin where the image or message appears (drag it, or tap
+  // anywhere outside the loop). Loop edges snap to the beat and the pin to
+  // the nearest hit; letting go plays that part so it is chosen by ear.
   let peaks = null;   // the waveform, one [min, max] pair per column
-  let env = null;     // onset strength, 100 a second, for snapping taps
-  let bars = 1;
+  let env = null;     // onset strength, 100 a second, for snapping the pin
+  let reveal = 0;     // seconds: when the image or message appears
+  const MIN_GAP = 1.2, MAX_GAP = 6; // from the end of the loop to the reveal
 
   async function useMusic(blob, cuts) {
     const buf = await sound.ctx.decodeAudioData(await blob.arrayBuffer());
@@ -180,22 +182,41 @@ export function initPanel(sound) {
     for (const r of [f.start, f.end]) { r.max = duration.toFixed(3); r.step = '0.001'; }
     if (cuts) {
       set(cuts.loopStart, cuts.loopEnd);
-      bars = Math.round((cuts.loopEnd - cuts.loopStart) / (4 * grid.beat));
+      reveal = cuts.reveal > cuts.loopEnd ? cuts.reveal : cuts.loopEnd + 3 * grid.beat + 0.06;
     } else {
-      bars = 1;
-      fromPop(grid.hit);
+      // Suggestion: the reveal on the song's big hit, the ending starting
+      // 3 beats before it, and a one-bar loop before that.
+      const end = snap(Math.max(4 * grid.beat, grid.hit - 3 * grid.beat));
+      set(Math.max(0, snap(end - 4 * grid.beat)), end);
+      reveal = grid.hit;
     }
+    reveal = fitReveal(reveal);
+    showReveal();
     f.cuts.hidden = false;
-    showBars();
     sound.setCuts(readCuts());
     // Plays the uploaded track in previews before it is saved.
     sound.music = buf;
     requestAnimationFrame(draw);
   }
 
-  // Sets the cuts from where the logo should pop.
-  // Listening: the whole song (Play), or a few seconds around the pink line
-  // after each tap or nudge, with a white playhead on the waveform.
+  // The reveal stays 1.2 to 6 s after the loop ends (the animation fills
+  // that time), and inside the song.
+  function fitReveal(t) {
+    const end = Number(f.end.value);
+    return Math.min(duration - 0.05, Math.max(end + MIN_GAP, Math.min(t, end + MAX_GAP)));
+  }
+  // The strongest hit within 0.15 s, so the pin lands on the hit itself.
+  function snapHit(t) {
+    const i0 = Math.round(t * 100);
+    let best = i0;
+    for (let i = Math.max(0, i0 - 15); i < Math.min(env.length, i0 + 15); i++) {
+      if (env[i] > (env[best] || 0)) best = i;
+    }
+    return best / 100;
+  }
+
+  // Listening: the whole song (Play), or a few seconds around the pin after
+  // it is moved, with a white playhead on the waveform.
   let listening = null; // { voice, at, from } while something plays
   let resumeAt = 0;     // where Play carries on after a pause
   const playBtn = $('mPlay');
@@ -229,47 +250,75 @@ export function initPanel(sound) {
     }
     listenFrom(resumeAt >= duration - 0.2 ? 0 : resumeAt);
   });
-  const hear = () => {
-    listenFrom(Math.max(0, pop() - 2.5), 4);
+  const hearReveal = () => {
+    listenFrom(Math.max(0, reveal - 2.5), 4);
     if (listening) listening.snippet = true;
   };
-
-  function fromPop(at) {
-    const b = grid.beat, need = (3 + 4 * bars) * b;
-    at = Math.min(Math.max(at, need), duration);
-    const end = snap(at - 3 * b);
-    set(Math.max(0, end - 4 * bars * b), end);
+  const hearSeam = () => {
     sound.setCuts(readCuts());
+    sound.preview();
+    followId++; listening = null; playBtn.textContent = '▶ Play song';
+  };
+
+  // Dragging. What a press grabs depends on where it lands: the pin (its
+  // line or the dot on top), a loop edge, the inside of the loop, or
+  // anywhere else (the pin jumps there).
+  const wave = $('mWave');
+  let drag = null; // { kind: 'start' | 'end' | 'move' | 'pin', off }
+  const timeAt = (e) => {
+    const r = wave.getBoundingClientRect();
+    return Math.min(duration, Math.max(0, ((e.clientX - r.left) / r.width) * duration));
+  };
+  function grab(e) {
+    const r = wave.getBoundingClientRect();
+    const px = (t) => (t / duration) * r.width;
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const tol = e.pointerType === 'touch' ? 18 : 9;
+    const { loopStart, loopEnd } = readCuts();
+    if (Math.abs(x - px(reveal)) <= tol || (y < 24 && Math.abs(x - px(reveal)) <= tol + 6)) return { kind: 'pin' };
+    if (Math.abs(x - px(loopStart)) <= tol) return { kind: 'start' };
+    if (Math.abs(x - px(loopEnd)) <= tol) return { kind: 'end' };
+    if (x > px(loopStart) && x < px(loopEnd)) return { kind: 'move', off: timeAt(e) - loopStart };
+    return null;
+  }
+  function dragTo(e) {
+    const t = timeAt(e), b = grid.beat;
+    let { loopStart: s, loopEnd: en } = readCuts();
+    if (drag.kind === 'start') {
+      s = Math.max(0, Math.min(snap(t), en - b));
+    } else if (drag.kind === 'end') {
+      en = Math.min(Math.max(snap(t), s + b), duration - MIN_GAP - 0.05);
+    } else if (drag.kind === 'move') {
+      const len = en - s;
+      s = Math.max(0, Math.min(snap(t - drag.off), duration - MIN_GAP - 0.05 - len));
+      en = s + len;
+    }
+    set(s, en);
+    reveal = fitReveal(drag.kind === 'pin' ? snapHit(t) : reveal);
+    showReveal();
     draw();
   }
-  const pop = () => Number(f.end.value) + 3 * grid.beat;
-
-  function showBars() {
-    for (const btn of dlg.querySelectorAll('[data-bars]')) {
-      btn.classList.toggle('on', Number(btn.dataset.bars) === bars);
-    }
-  }
-  for (const btn of dlg.querySelectorAll('[data-bars]')) {
-    btn.addEventListener('click', () => { bars = Number(btn.dataset.bars); showBars(); fromPop(pop()); });
-  }
-  $('mEarlier').addEventListener('click', () => { fromPop(pop() - grid.beat); hear(); });
-  $('mLater').addEventListener('click', () => { fromPop(pop() + grid.beat); hear(); });
-
-  // A tap picks the strongest onset within a quarter second, so it lands on
-  // the hit itself rather than wherever the finger was.
-  const wave = $('mWave');
   wave.addEventListener('pointerdown', (e) => {
     if (!grid) return;
-    const r = wave.getBoundingClientRect();
-    let t = ((e.clientX - r.left) / r.width) * duration;
-    const i0 = Math.round(t * 100);
-    let best = i0;
-    for (let i = Math.max(0, i0 - 25); i < Math.min(env.length, i0 + 25); i++) {
-      if (env[i] > (env[best] || 0)) best = i;
-    }
-    fromPop(best / 100);
-    hear();
+    drag = grab(e) || { kind: 'pin' };
+    wave.setPointerCapture(e.pointerId);
+    dragTo(e);
   });
+  wave.addEventListener('pointermove', (e) => {
+    if (drag) return dragTo(e);
+    if (!grid) return;
+    const g = grab(e);
+    wave.style.cursor = !g ? 'pointer' : g.kind === 'move' ? 'grab' : 'ew-resize';
+  });
+  const release = () => {
+    if (!drag) return;
+    const kind = drag.kind;
+    drag = null;
+    sound.setCuts(readCuts());
+    if (kind === 'pin') hearReveal(); else hearSeam();
+  };
+  wave.addEventListener('pointerup', release);
+  wave.addEventListener('pointercancel', () => { drag = null; });
 
   function draw() {
     if (!peaks || f.cuts.hidden) return;
@@ -281,26 +330,52 @@ export function initPanel(sound) {
     g.scale(dpr, dpr);
     const x = (t) => (t / duration) * w;
     const { loopStart, loopEnd } = readCuts();
+    // Beat marks (every bar a little brighter), so snapping makes sense.
+    if (grid) {
+      for (let k = Math.ceil(-grid.phase / grid.beat); ; k++) {
+        const t = grid.phase + k * grid.beat;
+        if (t > duration) break;
+        if (t < 0) continue;
+        g.fillStyle = k % 4 === 0 ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.06)';
+        g.fillRect(x(t), 0, 1, h);
+      }
+    }
+    // The ending's run-up to the reveal (the animation plays over it).
+    g.fillStyle = 'rgba(255, 95, 210, 0.12)';
+    g.fillRect(x(loopEnd), 0, x(reveal) - x(loopEnd), h);
+    // The loop.
     g.fillStyle = 'rgba(80, 160, 255, 0.35)';
     g.fillRect(x(loopStart), 0, x(loopEnd) - x(loopStart), h);
+    // The song.
     g.fillStyle = 'rgba(255, 255, 255, 0.55)';
     const n = peaks.length / 2;
     for (let i = 0; i < n; i++) {
       const lo = peaks[2 * i], hi = peaks[2 * i + 1];
       const px = (i / n) * w;
-      g.fillRect(px, h / 2 - hi * h * 0.45, Math.max(1, w / n), (hi - lo) * h * 0.45 || 1);
+      g.fillRect(px, h / 2 - hi * h * 0.42, Math.max(1, w / n), (hi - lo) * h * 0.42 || 1);
+    }
+    // Loop edges with grips.
+    for (const t of [loopStart, loopEnd]) {
+      g.fillStyle = '#6fb2ff';
+      g.fillRect(x(t) - 1.5, 0, 3, h);
+      g.beginPath();
+      g.roundRect(x(t) - 5, h / 2 - 15, 10, 30, 5);
+      g.fill();
+      g.fillStyle = 'rgba(16, 20, 46, 0.7)';
+      g.fillRect(x(t) - 1.5, h / 2 - 7, 1, 14);
+      g.fillRect(x(t) + 0.5, h / 2 - 7, 1, 14);
     }
     if (listening) {
-      const hx = x(headAt());
       g.fillStyle = '#fff';
-      g.fillRect(hx - 1, 0, 2, h);
+      g.fillRect(x(headAt()) - 1, 0, 2, h);
     }
-    const px = x(pop());
+    // The pin.
+    const px = x(reveal);
     g.fillStyle = '#ff5fd2';
-    g.fillRect(px - 1.5, 0, 3, h);
-    g.font = '600 11px system-ui, sans-serif';
-    g.textAlign = px > w - 50 ? 'right' : 'left';
-    g.fillText('reveal', px + (px > w - 50 ? -5 : 5), 12);
+    g.fillRect(px - 1.5, 8, 3, h - 8);
+    g.beginPath();
+    g.arc(px, 9, 7, 0, Math.PI * 2);
+    g.fill();
   }
   new ResizeObserver(draw).observe(wave);
 
@@ -313,10 +388,13 @@ export function initPanel(sound) {
     f.start.value = f.startN.value = start.toFixed(3);
     f.end.value = f.endN.value = end.toFixed(3);
   };
+  const revealN = $('mRevealN');
+  const showReveal = () => { revealN.value = reveal.toFixed(3); };
   const readCuts = () => ({
     bpm: Number(f.bpm.value) || 90,
     loopStart: Number(f.start.value),
     loopEnd: Number(f.end.value),
+    reveal,
   });
   // The exact numbers, for anyone who wants them.
   const onCut = (src) => () => {
@@ -325,11 +403,19 @@ export function initPanel(sound) {
     start = snap(start); end = snap(end);
     if (end <= start) end = start + (grid ? grid.beat : 0.5);
     set(start, end);
+    reveal = fitReveal(reveal);
+    showReveal();
     sound.setCuts(readCuts());
     draw();
   };
   for (const el of [f.start, f.end]) el.addEventListener('input', onCut('r'));
   for (const el of [f.startN, f.endN]) el.addEventListener('change', onCut('n'));
+  revealN.addEventListener('change', () => {
+    reveal = fitReveal(Number(revealN.value) || reveal);
+    showReveal();
+    sound.setCuts(readCuts());
+    draw();
+  });
   f.bpm.addEventListener('change', () => {
     if (grid) grid.beat = 60 / (Number(f.bpm.value) || 90);
     sound.setCuts(readCuts());
@@ -337,8 +423,8 @@ export function initPanel(sound) {
   });
 
   f.preview.addEventListener('click', () => {
-    sound.setCuts(readCuts());
-    if (!sound.preview()) say('Upload music first (or wait for it to load).');
+    if (!sound.music) return say('Upload music first (or wait for it to load).');
+    hearSeam();
   });
   $('mStop').addEventListener('click', () => sound.stopMusic());
 

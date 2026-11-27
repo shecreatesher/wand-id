@@ -21,11 +21,13 @@ export class Sound {
   }
 
   // Cut points in seconds, on the track's beat grid: the loop repeats
-  // loopStart..loopEnd and the ending starts at loopEnd.
-  setCuts({ bpm, loopStart, loopEnd }) {
+  // loopStart..loopEnd and the ending starts at loopEnd. `reveal` is when
+  // the image or message appears (default: 3 beats into the ending).
+  setCuts({ bpm, loopStart, loopEnd, reveal }) {
     this.beat = 60 / (bpm || 90);
     this.loopStart = loopStart;
     this.loopEnd = loopEnd;
+    this.reveal = reveal > loopEnd ? reveal : loopEnd + 3 * this.beat + 0.06;
   }
 
   // Fetches the track now (a URL, or the bytes of an uploaded file); it is

@@ -37,10 +37,10 @@ Count the ending's first beat as beat 1. The shape lands on beat 3 and the logo 
    - everything is snapped to the beat grid
 2. If ffmpeg isn't installed, the page has the same finder: **Make it yours** → upload the song, and read the suggested numbers. Uploads in the panel only take effect after **Save**, and only in that browser.
 3. If the user knows better (for example "the ending starts at 0:42"), use their numbers, snapped to the beat.
-4. Ask the user to check it by ear: page → **Make it yours** → upload the song → check the pink "logo" line sits on the big hit (tap the song to move it) → **Hear it**. Under *Exact numbers* they can type the two numbers instead. The loop should flow into itself and into the ending with no jump. Adjust by whole beats if needed.
+4. Ask the user to check it by ear: page → **Make it yours** → upload the song → **▶ Play song**, then drag the blue loop edges and the pink pin (the moment the image appears, usually the big hit) if needed; letting go plays that part. **▶ Hear the ending** plays the jump back and the ending. Under *Exact numbers* they can type the values instead. The loop should flow into itself and into the ending with no jump. Put the values they settle on into `config.js`, including `reveal`.
 
 ## 4. Write config.js
-Only change these values: `title`, `logo`, `shapes`, `music` (`url`, `bpm`, `loopStart`, `loopEnd`, or `null`), `placement` and `defaultTheme`. Keep the comments.
+Only change these values: `title`, `logo`, `shapes`, `music` (`url`, `bpm`, `loopStart`, `loopEnd`, `reveal`, or `null`), `placement` and `defaultTheme`. Keep the comments.
 
 `shapes` is the list shown in the picker next to the colours; the first is the default. Ask whether their shape should be the only one (a list of one hides the picker) or added in front of Star, Heart and Speech bubble. If they have no logo, a typed message works too: they type it in **Make it yours**.
 

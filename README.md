@@ -36,7 +36,7 @@ You need:
 Press **Make it yours**. It has three parts:
 - **Add image inside**: choose **Image** (PNG, JPG or SVG; a transparent background looks best) or **Message** (up to 24 characters). Only the one you choose is shown.
 - **Add a shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture; an SVG outline works too. It joins the shapes on the home screen.
-- **Add music**: after you upload a song, the page shows it and picks the cuts for you. Press **▶ Play song** to hear it (a white line follows along). If your image or message should appear at another moment, tap that moment on the song (or use **Earlier**/**Later**); each tap plays a few seconds around it so you can hear it land. Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them.
+- **Add music**: after you upload a song, the page shows it and suggests where everything goes. Press **▶ Play song** to hear it (a white line follows along). Drag the **blue edges** to set the part that repeats while you draw (drag its middle to move it), and the **pink pin** to the moment your image or message appears. Everything snaps to the beat or the nearest hit, and letting go plays that part. **▶ Hear the ending** plays the jump back and the ending; then **Save**. The exact numbers are under *Exact numbers* if you want them.
 
 Everything is saved in your browser only.
 
@@ -57,9 +57,10 @@ The track needs three parts. Cut them on beats so the seams don't click.
 |---|---|---|
 | Intro and a phrase | once, when drawing starts | from 0 to `loopEnd` |
 | A loop | repeated for as long as you draw | `loopStart` to `loopEnd` |
-| An ending | on the reveal. Counting its first beat as 1, the shape lands on beat 3 and the logo pops on beat 4. | from `loopEnd` to the end |
+| An ending | when you finish drawing: the shape turns to neon and glides into the corner | from `loopEnd` to the end |
+| The reveal | the moment your image or message appears, usually the song's big final hit | `reveal`, 1.2 to 6 s after `loopEnd` |
 
-So `loopEnd` should sit 3 beats before the song's big final hit. `python3 tools/find_cuts.py my-song.mp3` suggests all three numbers.
+The animation stretches to fill the time between `loopEnd` and `reveal`, so the image always appears right on that moment. Leave `reveal` out and it is 3 beats into the ending (the shape lands on beat 3 and the image pops on beat 4). In the page you set all of this by dragging on the song; `python3 tools/find_cuts.py my-song.mp3` suggests the numbers too.
 
 The default track was made with [`tools/make_default_music.py`](tools/make_default_music.py), so it's free to use.
 
