@@ -125,6 +125,7 @@ Themes are `{ outer, mid, inner }`:
 - pink: `#a012ff / #e14dff / #ffb8ff`
 - blue: `#2a7bff / #58b8ff / #a8e4ff`
 - green: `#00b84a / #3dff8a / #b5ffcf`
+- gold: `#d08a00 / #ffc42e / #fff0b3`
 
 The pen tip gets a radial glow: white in the centre, the mid colour at 0.9 alpha at 20 %, fading out by 34 units.
 
