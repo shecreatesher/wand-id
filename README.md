@@ -55,7 +55,9 @@ The track needs three parts. Cut them on beats so the seams don't click.
 |---|---|---|
 | Intro and a phrase | once, when drawing starts | from 0 to `loopEnd` |
 | A loop | repeated for as long as you draw | `loopStart` to `loopEnd` |
-| An ending | on the reveal: the shape lands on beat 3 and the logo pops on beat 4 | from `loopEnd` to the end |
+| An ending | on the reveal. Counting its first beat as 1, the shape lands on beat 3 and the logo pops on beat 4. | from `loopEnd` to the end |
+
+So `loopEnd` should sit 3 beats before the song's big final hit. `python3 tools/find_cuts.py my-song.mp3` suggests all three numbers.
 
 The default track was made with [`tools/make_default_music.py`](tools/make_default_music.py), so it's free to use.
 

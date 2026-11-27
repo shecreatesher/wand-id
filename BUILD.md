@@ -8,6 +8,7 @@ The whole app is a static web page made of plain JavaScript modules. There is no
 index.html     the page: camera gate, hint, countdown, buttons, "Make it yours" dialog
 style.css
 config.js      title, logo, shape, music + cut points, tilt, size, default colour
+               (a colour picked on the page is remembered and wins over the default)
 src/main.js    state machine, finger tracking, layout, drawing
 src/tracker.js camera, MediaPipe hand landmarks + person segmentation, One Euro filter
 src/recognizer.js  $1 recogniser + resample / bbox helpers
@@ -150,7 +151,7 @@ The pen tip gets a radial glow: white in the centre, the mid colour at 0.9 alpha
   - Reorder the target and the final outline the same way. Then point *i* of the drawing always travels to point *i* of the shape.
 - **The final shape:**
   - Scaled so its height is `size` (0.8) × the screen height, and at most half the screen wide.
-  - Placed in the bottom corner on the drawing side, 4 % of the height in from the edges.
+  - Placed in the bottom corner on the drawing side, 4 % of the height in from the edges, plus half the tube's thickest width (so the glow is never cut off).
 
 ## 7. Centring the logo (what the eye sees, not the box)
 
@@ -206,7 +207,7 @@ A logo's bounding box has empty corners, and the lines either side of it are rar
   - Autocorrelation over lags of 60–180 BPM, gently weighted towards ~105 BPM.
   - The BPM is rounded to a whole number when it's within 1.
   - The phase is the offset whose beats land on the most energy.
-- The suggested loop is 4 beats, ending 3 s before the track ends. The sliders snap to beats.
+- The suggested cut: the ending starts 3 beats before the track's big hit (the strongest onset in its second half, ignoring the last 0.5 s), so the hit lands on beat 4 with the logo. The loop is the 4 beats before that. The sliders snap to beats. `tools/find_cuts.py` does the same from the command line.
 - **Hear the seam** plays the last 2 s of the loop, the seam, and the ending.
 - Everything is saved in IndexedDB as one record `{ logo, shape, music, cuts }`, and re-applied on load. **Back to defaults** clears it.
 

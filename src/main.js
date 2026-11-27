@@ -126,7 +126,8 @@ function layoutShape() {
   const posed = posedOutline(shape.side);
   const pb = bbox(posed);
   const R = Math.min(((CONFIG.size ?? 0.8) * ch) / pb.h, (0.5 * cw) / pb.w);
-  const m = 0.04 * ch;
+  // Clear of the screen edges by 4 % plus the thickest the tube gets.
+  const m = 0.04 * ch + 0.5 * 15 * 2.2 * (U / 600) * 1.4;
   const left = shape.side === 'left' ? m : cw - m - pb.w * R; // left edge on screen
   const ox = left - pb.x * R, oy = ch - m - (pb.y + pb.h) * R; // where (0,0) lands
   shape.final = reorder(posed.map((u) => ({ x: ox + u.x * R, y: oy + u.y * R })), shape.align);
@@ -664,11 +665,12 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state !== 'idle' && state !== 'done') setState('idle');
 });
 
-function setTheme(name) {
+function setTheme(name, remember = true) {
   if (!THEMES[name]) name = 'pink';
   theme = THEMES[name];
   for (const b of ui.swatches.children) b.classList.toggle('on', b.dataset.theme === name);
-  try { localStorage.setItem('wand-theme', name); } catch { /* private mode */ }
+  // Only a colour picked by hand is remembered, so config.js stays the default.
+  if (remember) try { localStorage.setItem('wand-theme', name); } catch { /* private mode */ }
 }
 ui.swatches.addEventListener('click', (e) => {
   if (e.target.dataset.theme) setTheme(e.target.dataset.theme);
@@ -711,9 +713,9 @@ ui.enable.addEventListener('click', async () => {
 
 window.addEventListener('resize', resize);
 resize();
-let savedTheme = 'pink';
-try { savedTheme = localStorage.getItem('wand-theme') || 'pink'; } catch { /* private mode */ }
-setTheme(savedTheme);
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('wand-theme'); } catch { /* private mode */ }
+setTheme(savedTheme || CONFIG.defaultTheme || 'pink', false);
 document.title = CONFIG.title || 'Wand ID';
 for (const el of document.querySelectorAll('[data-title]')) el.textContent = document.title;
 if (DEBUG) ui.gate.hidden = true;

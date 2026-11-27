@@ -73,14 +73,16 @@ export function initPanel(sound) {
   });
 
   // Decodes the track, finds its beat and sets up the sliders. With no saved
-  // cuts, it suggests a 4-beat loop ending 3 seconds before the track does.
+  // cuts, it suggests the ending so its big hit (the strongest onset in the
+  // second half) lands on beat 4, where the logo pops, and a 4-beat loop
+  // before that.
   async function useMusic(blob, cuts) {
     const buf = await sound.ctx.decodeAudioData(await blob.arrayBuffer());
     duration = buf.duration;
     grid = findBeat(buf);
     if (cuts) grid.beat = 60 / cuts.bpm;
     const bpm = cuts ? cuts.bpm : 60 / grid.beat;
-    let end = cuts ? cuts.loopEnd : snap(Math.max(grid.beat * 4, duration - 3));
+    let end = cuts ? cuts.loopEnd : snap(Math.max(grid.beat * 4, grid.hit - 3 * grid.beat));
     let start = cuts ? cuts.loopStart : snap(end - 4 * grid.beat);
     f.bpm.value = bpm.toFixed(1);
     for (const r of [f.start, f.end]) { r.max = duration.toFixed(3); r.step = '0.001'; }
@@ -183,8 +185,11 @@ export function findBeat(buf) {
     for (let i = ph; i < n; i += bestLag) s += env[i];
     if (s > best) { best = s; bestPhase = ph; }
   }
+  // The big hit: the strongest onset in the second half (not the last 0.5 s).
+  let hit = Math.floor(n / 2);
+  for (let i = Math.floor(n / 2); i < n - 50; i++) if (env[i] > env[hit]) hit = i;
   // The lag is only measured to 10 ms; most music sits on a whole BPM.
   let bpm = 6000 / bestLag;
   if (Math.abs(bpm - Math.round(bpm)) < 1) bpm = Math.round(bpm);
-  return { beat: 60 / bpm, phase: bestPhase / 100 };
+  return { beat: 60 / bpm, phase: bestPhase / 100, hit: hit / 100 };
 }
