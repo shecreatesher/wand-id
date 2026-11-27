@@ -117,6 +117,23 @@ export class Sound {
     return wait;
   }
 
+  // For the settings panel: plays the track from `offset` for `duration`
+  // seconds (or to the end), and says when it starts so a playhead can
+  // follow it.
+  listen(offset, duration) {
+    if (!this.music) return null;
+    this.stopMusic(0.02);
+    const at = this.ctx.currentTime + 0.03;
+    const from = Math.max(0, offset);
+    const voice = this.play(from, at, false);
+    if (duration) {
+      voice.gain.gain.setValueAtTime(MUSIC_VOL, at + duration - 0.15);
+      voice.gain.gain.linearRampToValueAtTime(0, at + duration);
+      voice.src.stop(at + duration + 0.02);
+    }
+    return { voice, at, from };
+  }
+
   // For the settings panel: the last two seconds of the loop, the seam
   // (once), then the ending, so the cut points can be judged by ear.
   preview() {

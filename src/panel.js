@@ -171,6 +171,7 @@ export function initPanel(sound) {
   async function useMusic(blob, cuts) {
     const buf = await sound.ctx.decodeAudioData(await blob.arrayBuffer());
     duration = buf.duration;
+    resumeAt = 0;
     grid = findBeat(buf);
     env = grid.env;
     peaks = wavePeaks(buf, 600);
@@ -193,6 +194,46 @@ export function initPanel(sound) {
   }
 
   // Sets the cuts from where the logo should pop.
+  // Listening: the whole song (Play), or a few seconds around the pink line
+  // after each tap or nudge, with a white playhead on the waveform.
+  let listening = null; // { voice, at, from } while something plays
+  let resumeAt = 0;     // where Play carries on after a pause
+  const playBtn = $('mPlay');
+  const headAt = () => listening && listening.from + Math.max(0, sound.ctx.currentTime - listening.at);
+  let followId = 0;
+  function listenFrom(t, dur) {
+    listening = sound.listen(t, dur);
+    playBtn.textContent = listening && !dur ? '❚❚ Pause' : '▶ Play song';
+    const id = ++followId;
+    requestAnimationFrame(() => follow(id));
+  }
+  function follow(id) {
+    if (id !== followId) return; // a newer playback took over
+    if (listening && sound.playing.includes(listening.voice)) {
+      draw();
+      requestAnimationFrame(() => follow(id));
+    } else {
+      // Played to the end: Play starts from the top next time.
+      if (listening && !listening.snippet && !listening.paused) resumeAt = 0;
+      listening = null;
+      playBtn.textContent = '▶ Play song';
+      draw();
+    }
+  }
+  playBtn.addEventListener('click', () => {
+    if (listening && playBtn.textContent.startsWith('❚❚')) {
+      resumeAt = headAt();
+      listening.paused = true;
+      sound.stopMusic(0.05);
+      return;
+    }
+    listenFrom(resumeAt >= duration - 0.2 ? 0 : resumeAt);
+  });
+  const hear = () => {
+    listenFrom(Math.max(0, pop() - 2.5), 4);
+    if (listening) listening.snippet = true;
+  };
+
   function fromPop(at) {
     const b = grid.beat, need = (3 + 4 * bars) * b;
     at = Math.min(Math.max(at, need), duration);
@@ -211,8 +252,8 @@ export function initPanel(sound) {
   for (const btn of dlg.querySelectorAll('[data-bars]')) {
     btn.addEventListener('click', () => { bars = Number(btn.dataset.bars); showBars(); fromPop(pop()); });
   }
-  $('mEarlier').addEventListener('click', () => fromPop(pop() - grid.beat));
-  $('mLater').addEventListener('click', () => fromPop(pop() + grid.beat));
+  $('mEarlier').addEventListener('click', () => { fromPop(pop() - grid.beat); hear(); });
+  $('mLater').addEventListener('click', () => { fromPop(pop() + grid.beat); hear(); });
 
   // A tap picks the strongest onset within a quarter second, so it lands on
   // the hit itself rather than wherever the finger was.
@@ -227,6 +268,7 @@ export function initPanel(sound) {
       if (env[i] > (env[best] || 0)) best = i;
     }
     fromPop(best / 100);
+    hear();
   });
 
   function draw() {
@@ -247,6 +289,11 @@ export function initPanel(sound) {
       const lo = peaks[2 * i], hi = peaks[2 * i + 1];
       const px = (i / n) * w;
       g.fillRect(px, h / 2 - hi * h * 0.45, Math.max(1, w / n), (hi - lo) * h * 0.45 || 1);
+    }
+    if (listening) {
+      const hx = x(headAt());
+      g.fillStyle = '#fff';
+      g.fillRect(hx - 1, 0, 2, h);
     }
     const px = x(pop());
     g.fillStyle = '#ff5fd2';

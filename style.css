@@ -341,3 +341,7 @@ body[data-busy="1"] .help-btn { display: none; }
 .nudge b { color: #f6c8ff; text-decoration: underline; text-underline-offset: 3px; }
 .nudge[hidden] { display: none; }
 @keyframes nudge-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+.mine .btn.small { padding: 6px 13px; font-size: 13px; }
+.mine button, .mine-wave { -webkit-user-select: none; user-select: none; }
+.mine-legend .sw.head { background: #fff; width: 2px; }
+p.mine-legend { margin: -4px 0 12px; display: flex; flex-wrap: wrap; }

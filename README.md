@@ -36,7 +36,7 @@ You need:
 Press **Make it yours**. It has three parts:
 - **Add image inside**: choose **Image** (PNG, JPG or SVG; a transparent background looks best) or **Message** (up to 24 characters). Only the one you choose is shown.
 - **Add a shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture; an SVG outline works too. It joins the shapes on the home screen.
-- **Add music**: after you upload a song, the page shows it and picks the cuts for you. If your image or message should appear at another moment, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them.
+- **Add music**: after you upload a song, the page shows it and picks the cuts for you. Press **▶ Play song** to hear it (a white line follows along). If your image or message should appear at another moment, tap that moment on the song (or use **Earlier**/**Later**); each tap plays a few seconds around it so you can hear it land. Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them.
 
 Everything is saved in your browser only.
 

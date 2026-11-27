@@ -110,20 +110,21 @@
         <input id="mMusic" type="file" accept="audio/*" aria-label="Music">
       </label>
     <div id="mCuts" class="mine-cuts" hidden>
-      <p class="mine-step"><b>1.</b> Tap the song's big final moment (a drum hit or the last chord). Your image or message appears there.</p>
+      <p class="mine-step"><b>1.</b> Play the song and tap its big final moment (a drum hit or the last chord). Your image or message appears there. Each tap plays that moment so you can hear it.</p>
       <canvas id="mWave" class="mine-wave" aria-label="The song. Tap where your image or message should appear."></canvas>
       <div class="row">
-        <button id="mEarlier" class="btn">◀ Earlier</button>
-        <button id="mLater" class="btn">Later ▶</button>
-        <span class="mine-legend"><i class="sw loop"></i>repeats while you draw <i class="sw pop"></i>it appears</span>
+        <button id="mPlay" class="btn small">▶ Play song</button>
+        <button id="mEarlier" class="btn small">◀ Earlier</button>
+        <button id="mLater" class="btn small">Later ▶</button>
       </div>
+      <p class="mine-legend"><i class="sw loop"></i>repeats while you draw <i class="sw pop"></i>it appears <i class="sw head"></i>playing now</p>
       <p class="mine-step"><b>2.</b> How long a piece repeats while you draw:</p>
       <div class="row seg">
         <button class="btn" data-bars="1">Short</button>
         <button class="btn" data-bars="2">Long</button>
       </div>
       <p class="mine-step"><b>3.</b> Listen. If the jump back sounds smooth, press Save.</p>
-      <div class="row"><button id="mPreview" class="btn">▶ Hear it</button><button id="mStop" class="btn">Stop</button></div>
+      <div class="row"><button id="mPreview" class="btn small">▶ Hear it</button><button id="mStop" class="btn small">Stop</button></div>
       <details class="mine-adv">
         <summary>Exact numbers</summary>
         <label class="row">Beats per minute <input id="mBpm" type="number" min="40" max="240" step="0.1"></label>
