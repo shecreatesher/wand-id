@@ -40,7 +40,7 @@ export function initPanel(sound) {
   const describe = () => {
     const parts = [];
     if (draft.show === 'message') parts.push(draft.message ? 'your message' : 'no message yet (type one)');
-    else parts.push(draft.logo ? 'your logo' : 'the default logo');
+    else parts.push(draft.logo ? 'your image' : 'the default image');
     parts.push(draft.shape ? 'your shape' : 'the shape you pick on the home screen');
     parts.push(draft.music ? 'your music' : 'the default music');
     return `Using ${parts.join(', ')}.`;
@@ -60,6 +60,7 @@ export function initPanel(sound) {
       b.classList.toggle('on', b.dataset.what === what);
       b.setAttribute('aria-checked', String(b.dataset.what === what));
     }
+    $('mInsideTitle').textContent = what === 'message' ? 'Add message inside' : 'Add image inside';
     $('mLogoBox').hidden = what !== 'logo';
     $('mMessageBox').hidden = what !== 'message';
   }
@@ -151,7 +152,7 @@ export function initPanel(sound) {
     try {
       await useMusic(file, null);
       draft.music = file;
-      say(`${describe()} The pink line is where the logo pops: tap the song to move it, then press "Hear it".`);
+      say(`${describe()} The pink line is where your image or message appears: tap the song to move it, then press "Hear it".`);
     } catch (err) {
       console.error(err);
       say("Couldn't read that file. Try an MP3, M4A or WAV.");
@@ -251,8 +252,8 @@ export function initPanel(sound) {
     g.fillStyle = '#ff5fd2';
     g.fillRect(px - 1.5, 0, 3, h);
     g.font = '600 11px system-ui, sans-serif';
-    g.textAlign = px > w - 40 ? 'right' : 'left';
-    g.fillText('logo', px + (px > w - 40 ? -5 : 5), 12);
+    g.textAlign = px > w - 50 ? 'right' : 'left';
+    g.fillText('reveal', px + (px > w - 50 ? -5 : 5), 12);
   }
   new ResizeObserver(draw).observe(wave);
 

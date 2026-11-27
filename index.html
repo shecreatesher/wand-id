@@ -80,34 +80,41 @@
   <dialog id="mine" class="mine">
     <h2>Make it yours</h2>
     <p class="mine-note">Your files stay in this browser. Nothing is uploaded anywhere.</p>
-    <p class="mine-label">Inside the shape</p>
-    <div class="row seg" id="mWhat" role="radiogroup" aria-label="Inside the shape">
-      <button class="btn" data-what="logo" role="radio">Logo</button>
-      <button class="btn" data-what="message" role="radio">Message</button>
-    </div>
-    <label id="mLogoBox">Logo <small>PNG or SVG, transparent background</small>
-      <input id="mLogo" type="file" accept="image/png,image/svg+xml,image/webp">
-    </label>
-    <label id="mMessageBox" hidden>Message <small>Up to 24 characters</small>
-      <input id="mMessage" class="mine-text" type="text" maxlength="24" placeholder="Happy birthday!" autocomplete="off">
-    </label>
-    <label>Shape <small>Any picture of it (or an SVG outline). Then tap the shape.</small>
-      <input id="mShape" type="file" accept="image/*,.svg">
-    </label>
+    <section class="mine-sec">
+      <h3 id="mInsideTitle">Add image inside</h3>
+      <div class="row seg" id="mWhat" role="radiogroup" aria-labelledby="mInsideTitle">
+        <button class="btn" data-what="logo" role="radio">Image</button>
+        <button class="btn" data-what="message" role="radio">Message</button>
+      </div>
+      <label id="mLogoBox"><small>PNG, JPG or SVG. A transparent background looks best.</small>
+        <input id="mLogo" type="file" accept="image/*,.svg" aria-label="Image">
+      </label>
+      <label id="mMessageBox" hidden><small>Up to 24 characters</small>
+        <input id="mMessage" class="mine-text" type="text" maxlength="24" placeholder="Happy birthday!" autocomplete="off" aria-label="Message">
+      </label>
+    </section>
+    <section class="mine-sec">
+      <h3>Add a shape</h3>
+      <label><small>Any picture of it (or an SVG outline), then tap the shape. It joins the shapes on the home screen.</small>
+        <input id="mShape" type="file" accept="image/*,.svg" aria-label="Shape">
+      </label>
     <div id="mPicBox" hidden>
       <canvas id="mPic" class="mine-pic" aria-label="Your picture. Tap the shape."></canvas>
       <p id="mPicMsg" class="mine-picmsg" role="status"></p>
     </div>
-    <label>Music <small>intro, a loop while drawing, an ending</small>
-      <input id="mMusic" type="file" accept="audio/*">
-    </label>
+    </section>
+    <section class="mine-sec">
+      <h3>Add music</h3>
+      <label><small>Any song. You'll pick the part that loops while you draw and the ending.</small>
+        <input id="mMusic" type="file" accept="audio/*" aria-label="Music">
+      </label>
     <div id="mCuts" class="mine-cuts" hidden>
-      <p class="mine-step"><b>1.</b> Tap the song's big final moment (a drum hit or the last chord). The logo pops there.</p>
-      <canvas id="mWave" class="mine-wave" aria-label="The song. Tap where the logo should pop."></canvas>
+      <p class="mine-step"><b>1.</b> Tap the song's big final moment (a drum hit or the last chord). Your image or message appears there.</p>
+      <canvas id="mWave" class="mine-wave" aria-label="The song. Tap where your image or message should appear."></canvas>
       <div class="row">
         <button id="mEarlier" class="btn">◀ Earlier</button>
         <button id="mLater" class="btn">Later ▶</button>
-        <span class="mine-legend"><i class="sw loop"></i>repeats while you draw <i class="sw pop"></i>logo pops</span>
+        <span class="mine-legend"><i class="sw loop"></i>repeats while you draw <i class="sw pop"></i>it appears</span>
       </div>
       <p class="mine-step"><b>2.</b> How long a piece repeats while you draw:</p>
       <div class="row seg">
@@ -124,6 +131,7 @@
         <label class="row"><input id="mSnap" type="checkbox" checked> Snap to beats</label>
       </details>
     </div>
+    </section>
     <p id="mMsg" class="mine-msg" role="status"></p>
     <div class="row">
       <button id="mSave" class="btn primary">Save</button>

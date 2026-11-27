@@ -33,12 +33,12 @@ You need:
 ## Make it yours
 
 ### In the page
-Press **Make it yours**. You can upload:
-- what goes **inside the shape**: choose **Logo** (a PNG or SVG with a transparent background) or **Message** (up to 24 characters). Only the one you choose is shown.
-- a **shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture. An SVG outline works too.
-- **music**
+Press **Make it yours**. It has three parts:
+- **Add image inside**: choose **Image** (PNG, JPG or SVG; a transparent background looks best) or **Message** (up to 24 characters). Only the one you choose is shown.
+- **Add a shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture; an SVG outline works too. It joins the shapes on the home screen.
+- **Add music**: after you upload a song, the page shows it and picks the cuts for you. If your image or message should appear at another moment, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them.
 
-After you upload music, the page shows the song and picks the cuts for you. If the logo should pop somewhere else, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them. Everything is saved in your browser only.
+Everything is saved in your browser only.
 
 ### In the files
 Put your files in `assets/` and point to them in [`config.js`](config.js). Its `shapes` list is what the shape picker offers. That file also sets the title, where the finished shape goes (`placement`: big and cut off in the corner like a TV ident, or all of it on screen), how far it leans, and the default colour.
