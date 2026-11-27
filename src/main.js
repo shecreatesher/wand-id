@@ -302,6 +302,60 @@ function centreLogo(outline, hx, hy, R, widths) {
 // Where the logo's letters actually are, row by row (fractions of the image),
 // so it can be balanced by what you see rather than by its bounding box.
 let logoInk = null;
+// Uploaded images often come on a plain background (a JPG can't be
+// see-through). If the picture's border is one even colour, that colour is
+// made transparent everywhere (so the insides of letters clear too), with a
+// soft edge. Then empty margins are trimmed, so the size and centring follow
+// what you actually see. Photos (an uneven border) are only trimmed.
+async function cleanLogo(img) {
+  if (!img) return img;
+  try {
+    const s = Math.min(1, 800 / Math.max(img.width, img.height));
+    const W = Math.max(1, Math.round(img.width * s)), H = Math.max(1, Math.round(img.height * s));
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, W, H);
+    const im = g.getImageData(0, 0, W, H), px = im.data;
+    const border = [];
+    for (let x = 0; x < W; x += 2) border.push((x) * 4, ((H - 1) * W + x) * 4);
+    for (let y = 0; y < H; y += 2) border.push((y * W) * 4, (y * W + W - 1) * 4);
+    const clear = border.filter((i) => px[i + 3] < 20).length / border.length;
+    if (clear < 0.5) {
+      const avg = [0, 1, 2].map((k) => border.reduce((t, i) => t + px[i + k], 0) / border.length);
+      const dist = (i) => Math.hypot(px[i] - avg[0], px[i + 1] - avg[1], px[i + 2] - avg[2]);
+      const even = border.filter((i) => dist(i) < 40).length / border.length;
+      if (even > 0.85) {
+        for (let i = 0; i < px.length; i += 4) {
+          const a = Math.min(1, Math.max(0, (dist(i) - 25) / 50));
+          px[i + 3] = Math.round(px[i + 3] * a);
+        }
+      }
+    }
+    // Trim to what is visible, with a little room.
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (px[(y * W + x) * 4 + 3] > 20) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return img; // nothing visible: leave it as it was
+    g.putImageData(im, 0, 0);
+    const pad = Math.round(0.02 * Math.max(x1 - x0, y1 - y0));
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+    x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+    const out = document.createElement('canvas');
+    out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return await loadLogo(out.toDataURL('image/png'));
+  } catch {
+    return img;
+  }
+}
+
 function measureInk(img) {
   const W = 400, H = Math.max(2, Math.round((W * img.height) / img.width));
   const cv = document.createElement('canvas');
@@ -866,7 +920,7 @@ async function applySettings() {
   let logoUrl = CONFIG.logo || textLogo(CONFIG.message || 'Hello!');
   if (show === 'message' && saved.message) logoUrl = textLogo(saved.message);
   else if (show === 'logo' && saved.logo) logoUrl = URL.createObjectURL(saved.logo);
-  loadLogo(logoUrl).then((img) => {
+  loadLogo(logoUrl).then(cleanLogo).then((img) => {
     logo = img;
     logoInk = null;
     if (img) { try { logoInk = measureInk(img); } catch { logoInk = null; } }
@@ -974,6 +1028,7 @@ window.__wand = {
   step: (ms) => frame(ms),
   recognize,
   get outline() { return OUTLINE; },
+  get logo() { return logo; },
   isOkSign,
   isPenPose,
   get pen() { return pen; },

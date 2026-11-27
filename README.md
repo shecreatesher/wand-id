@@ -34,7 +34,7 @@ You need:
 
 ### In the page
 Press **Make it yours**. It has three parts:
-- **Add image inside**: choose **Image** (PNG, JPG or SVG; a transparent background looks best) or **Message** (up to 24 characters). Only the one you choose is shown.
+- **Add image inside**: choose **Image** (PNG, JPG or SVG; a plain background, like white, is removed for you) or **Message** (up to 24 characters). Only the one you choose is shown.
 - **Add a shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture; an SVG outline works too. It joins the shapes on the home screen. You can keep up to 6 of your own; each has a ✕ to remove it.
 - **Add music**: after you upload a song, the page shows it and suggests where everything goes. Press **▶ Play song** to hear it (a white line follows along). Drag the **blue edges** to set the part that repeats while you draw (drag its middle to move it), and the **pink pin** to the moment your image or message appears. Everything snaps to the beat or the nearest hit, and letting go plays that part. **▶ Hear the ending** plays the jump back and the ending; then **Save**. The exact numbers are under *Exact numbers* if you want them.
 
