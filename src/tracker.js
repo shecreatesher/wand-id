@@ -9,6 +9,13 @@ const SEG_MODEL =
 const MODEL =
   'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
+// Some phones never finish setting up the GPU version (no error, it just
+// hangs), so each GPU attempt gets a time limit before the CPU version is
+// tried instead.
+const GPU_WAIT_MS = 12000;
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timed out')), ms))]);
+
 export class Tracker {
   constructor(video) {
     this.video = video;
@@ -52,9 +59,9 @@ export class Tracker {
         outputConfidenceMasks: true,
       });
     try {
-      this.segmenter = await make('GPU');
+      this.segmenter = await withTimeout(make('GPU'), GPU_WAIT_MS);
     } catch {
-      try { this.segmenter = await make('CPU'); } catch { this.segmenter = null; }
+      try { this.segmenter = await withTimeout(make('CPU'), GPU_WAIT_MS * 2); } catch { this.segmenter = null; }
     }
   }
 
@@ -88,10 +95,11 @@ export class Tracker {
     return this.hasMask;
   }
 
+  // The hand tracker first (the app needs it); the person cut-out loads
+  // afterwards in the background, since the app works without it.
   async loadModel() {
     const { FilesetResolver, HandLandmarker, ImageSegmenter } = await import(BUNDLE);
     const fileset = await FilesetResolver.forVisionTasks(WASM);
-    await this.loadSegmenter(ImageSegmenter, fileset);
     const make = (delegate) =>
       HandLandmarker.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: MODEL, delegate },
@@ -102,10 +110,11 @@ export class Tracker {
         minTrackingConfidence: 0.4,
       });
     try {
-      this.landmarker = await make('GPU');
+      this.landmarker = await withTimeout(make('GPU'), GPU_WAIT_MS);
     } catch {
       this.landmarker = await make('CPU');
     }
+    this.loadSegmenter(ImageSegmenter, fileset);
   }
 
   detect(nowMs) {

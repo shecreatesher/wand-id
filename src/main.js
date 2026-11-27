@@ -775,7 +775,11 @@ ui.enable.addEventListener('click', async () => {
     ui.gateMsg.textContent = 'Starting camera…';
     await tracker.startCamera();
     ui.gateMsg.textContent = 'Loading hand tracking…';
-    await tracker.loadModel();
+    // Phones can take a while the first time (the model is a few MB).
+    const slow = setTimeout(() => {
+      ui.gateMsg.textContent = 'Still loading hand tracking… on a phone the first time can take up to a minute.';
+    }, 8000);
+    try { await tracker.loadModel(); } finally { clearTimeout(slow); }
     ui.gate.hidden = true;
     tutorial.maybeShow();
     // The mic is asked for on its own, so the app still works without it.
