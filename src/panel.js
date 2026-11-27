@@ -4,6 +4,7 @@
 
 import { loadSettings, saveSettings } from './settings.js';
 import { shapeFromSvg } from './shape.js';
+import { pickShape } from './pick.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,6 +26,7 @@ export function initPanel(sound) {
     sound.init();
     draft = await loadSettings();
     f.logo.value = f.shape.value = f.music.value = '';
+    picBox.hidden = true;
     f.cuts.hidden = !draft.music;
     if (draft.music) await useMusic(draft.music, draft.cuts);
     say(describe());
@@ -46,15 +48,63 @@ export function initPanel(sound) {
 
   f.shape.addEventListener('change', async () => {
     const file = f.shape.files[0];
+    picBox.hidden = true;
     if (!file) return;
-    const text = await file.text();
+    if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) {
+      const text = await file.text();
+      try {
+        shapeFromSvg(text);
+        draft.shape = text;
+        say(describe());
+      } catch (err) {
+        say(err.message);
+        f.shape.value = '';
+      }
+      return;
+    }
+    // A picture: show it and let them tap the shape.
     try {
-      shapeFromSvg(text);
-      draft.shape = text;
-      say(describe());
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+      pic.width = Math.round(bmp.width * s);
+      pic.height = Math.round(bmp.height * s);
+      const g = pic.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, pic.width, pic.height);
+      g.drawImage(bmp, 0, 0, pic.width, pic.height);
+      picData = g.getImageData(0, 0, pic.width, pic.height);
+      picBox.hidden = false;
+      say('Now tap the shape in the picture (on its line, if it is an outline).');
+    } catch {
+      say("Couldn't open that picture. Try a PNG, JPG or SVG.");
+      f.shape.value = '';
+    }
+  });
+
+  // Tapping the picture finds the shape there and outlines it in pink.
+  const pic = $('mPic'), picBox = $('mPicBox');
+  let picData = null;
+  pic.addEventListener('pointerdown', (e) => {
+    if (!picData) return;
+    const r = pic.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * pic.width;
+    const y = ((e.clientY - r.top) / r.height) * pic.height;
+    const g = pic.getContext('2d');
+    g.putImageData(picData, 0, 0);
+    try {
+      const svg = pickShape(picData, x, y);
+      shapeFromSvg(svg);
+      draft.shape = svg;
+      const pts = svg.match(/points="([^"]+)"/)[1].split(' ').map((p) => p.split(',').map(Number));
+      g.beginPath();
+      pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
+      g.closePath();
+      g.lineWidth = Math.max(3, pic.width / 120);
+      g.strokeStyle = '#ff2fb9';
+      g.stroke();
+      say(`Got it: the pink line is your shape. Tap somewhere else to pick again. ${describe()}`);
     } catch (err) {
       say(err.message);
-      f.shape.value = '';
     }
   });
 
@@ -220,6 +270,7 @@ export function initPanel(sound) {
   $('mReset').addEventListener('click', async () => {
     sound.stopMusic();
     draft = {};
+    picBox.hidden = true;
     await saveSettings({});
     f.cuts.hidden = true;
     window.dispatchEvent(new Event('wand-settings'));

@@ -33,7 +33,7 @@ You need:
 ### In the page
 Press **Make it yours**. You can upload:
 - a **logo**: PNG or SVG with a transparent background
-- a **shape**: an SVG with one closed outline
+- a **shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture. An SVG outline works too.
 - **music**
 
 After you upload music, the page shows the song and picks the cuts for you. If the logo should pop somewhere else, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them. Everything is saved in your browser only.

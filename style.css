@@ -209,3 +209,4 @@ body[data-busy="1"] .bar { display: none; }
 .mine .seg .btn.on { background: #3478f6; border-color: #3478f6; }
 .mine-adv { margin: 4px 0 8px; font-size: 13px; }
 .mine-adv summary { cursor: pointer; opacity: 0.75; margin: 0 0 10px; }
+.mine-pic { display: block; max-width: 100%; margin: -6px auto 14px; border-radius: 8px; background: #fff; cursor: crosshair; touch-action: none; }

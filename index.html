@@ -40,9 +40,12 @@
     <label>Logo <small>PNG or SVG, transparent background</small>
       <input id="mLogo" type="file" accept="image/png,image/svg+xml,image/webp">
     </label>
-    <label>Shape <small>SVG with one closed outline</small>
-      <input id="mShape" type="file" accept="image/svg+xml,.svg">
+    <label>Shape <small>Any picture of it (or an SVG outline). Then tap the shape.</small>
+      <input id="mShape" type="file" accept="image/*,.svg">
     </label>
+    <div id="mPicBox" hidden>
+      <canvas id="mPic" class="mine-pic" aria-label="Your picture. Tap the shape."></canvas>
+    </div>
     <label>Music <small>intro, a loop while drawing, an ending</small>
       <input id="mMusic" type="file" accept="audio/*">
     </label>
