@@ -74,7 +74,7 @@ export function initPanel(sound) {
       g.drawImage(bmp, 0, 0, pic.width, pic.height);
       picData = g.getImageData(0, 0, pic.width, pic.height);
       picBox.hidden = false;
-      say('Now tap the shape in the picture (on its line, if it is an outline).');
+      sayPic('Now tap the shape in the picture (on its line, if it is an outline).');
     } catch {
       say("Couldn't open that picture. Try a PNG, JPG or SVG.");
       f.shape.value = '';
@@ -82,7 +82,13 @@ export function initPanel(sound) {
   });
 
   // Tapping the picture finds the shape there and outlines it in pink.
-  const pic = $('mPic'), picBox = $('mPicBox');
+  const pic = $('mPic'), picBox = $('mPicBox'), picMsg = $('mPicMsg');
+  // Messages about the picture go right under it, where the person is looking.
+  const sayPic = (text, bad = false) => {
+    picMsg.textContent = text;
+    picMsg.classList.toggle('bad', bad);
+    say(text);
+  };
   let picData = null;
   pic.addEventListener('pointerdown', (e) => {
     if (!picData) return;
@@ -102,9 +108,9 @@ export function initPanel(sound) {
       g.lineWidth = Math.max(3, pic.width / 120);
       g.strokeStyle = '#ff2fb9';
       g.stroke();
-      say(`Got it: the pink line is your shape. Tap somewhere else to pick again. ${describe()}`);
+      sayPic('Got it: the pink line is your shape. Press Save to use it, or tap somewhere else to pick again.');
     } catch (err) {
-      say(err.message);
+      sayPic(err.message, true);
     }
   });
 

@@ -253,3 +253,5 @@ body[data-busy="1"] .bar { display: none; }
   .tut-step, .tut-dots b { transition: none; }
   .tut-step.on .tut-shape path { animation: none; stroke-dashoffset: 0; }
 }
+.mine-picmsg { margin: -8px 0 14px; font-size: 13px; line-height: 1.4; color: #ffd1f3; }
+.mine-picmsg.bad { color: #ffb4b4; }
