@@ -39,7 +39,7 @@ Press **Make it yours**. You can upload:
 After you upload music, the page shows the song and picks the cuts for you. If the logo should pop somewhere else, tap that moment on the song (or use **Earlier**/**Later**). Choose a **Short** or **Long** loop, press **Hear it**, then **Save**. The exact numbers are under *Exact numbers* if you want them. Everything is saved in your browser only.
 
 ### In the files
-Put your files in `assets/` and point to them in [`config.js`](config.js). That file also sets the title, how far the shape leans, how big it ends up, and the default colour.
+Put your files in `assets/` and point to them in [`config.js`](config.js). That file also sets the title, where the finished shape goes (`placement`: big and cut off in the corner like a TV ident, or all of it on screen), how far it leans, and the default colour.
 
 ### With Claude Code
 Open this folder in Claude Code and say **"make it mine"**. The `make-it-mine` skill:

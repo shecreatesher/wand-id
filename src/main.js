@@ -123,9 +123,31 @@ function resize() {
 
 // Final composition: the neon shape in the bottom corner on the side the
 // user drew on, leaning TILT degrees, with the logo inside it.
+//
+// 'corner' (the default) is the TV-ident look: the shape is big and runs off
+// the bottom of the screen, its box just touching the side edge. The numbers
+// are measured off the original three-circle version: the box is 1.134
+// screen heights tall (or 0.837 screen widths wide, if that is smaller),
+// 68 % of it is on screen, and its outer side sits 1.7 % of its height past
+// the edge. The logo goes where the visible part of the shape has the most
+// room. 'inside' keeps the whole shape on screen, `size` screen heights tall.
+const CORNER = { height: 1.134, width: 0.837, visible: 0.682, out: 0.0166 };
 function layoutShape() {
   const posed = posedOutline(shape.side);
   const pb = bbox(posed);
+  if ((CONFIG.placement ?? 'corner') === 'corner') {
+    const H = Math.min(CORNER.height * ch, (CORNER.width * cw * pb.h) / pb.w);
+    const R = H / pb.h;
+    const top = ch - CORNER.visible * H;
+    const left = shape.side === 'left' ? -CORNER.out * H : cw + CORNER.out * H - pb.w * R;
+    const ox = left - pb.x * R, oy = top - pb.y * R;
+    shape.final = reorder(posed.map((u) => ({ x: ox + u.x * R, y: oy + u.y * R })), shape.align);
+    shape.widths = null;
+    shape.R = R;
+    const room = roomiest(shape.final);
+    shape.logo = centreLogo(shape.final, room.x, room.y, R, null);
+    return;
+  }
   const R = Math.min(((CONFIG.size ?? 0.8) * ch) / pb.h, (0.5 * cw) / pb.w);
   // Clear of the screen edges by 4 % plus the thickest the tube gets.
   const m = 0.04 * ch + 0.5 * 15 * 2.2 * (U / 600) * 1.4;
@@ -135,6 +157,57 @@ function layoutShape() {
   shape.widths = null;
   shape.R = R;
   shape.logo = centreLogo(shape.final, ox + pb.cx * R, oy + pb.cy * R, R, null);
+}
+
+// Where a logo has the most room inside the visible part of the shape: row
+// by row, the widest gap between the tube's inner edges (and the screen
+// edges); then the height where a logo-shaped band fits widest. Logos are
+// wide, so this finds the broad part of a shape (the visible head, say)
+// rather than the roundest one.
+function roomiest(outline) {
+  const half = 0.5 * 15 * (U / 600) * 2.2;
+  const aspect = logo ? logo.height / logo.width : 0.43;
+  const b = bbox(outline);
+  const y0 = Math.max(0, b.y), y1 = Math.min(ch, b.y + b.h);
+  const n = 120, dy = (y1 - y0) / n;
+  const rows = [];
+  for (let k = 0; k <= n; k++) {
+    const y = y0 + k * dy;
+    const xs = [];
+    for (let i = 0; i < outline.length; i++) {
+      const a = outline[i], c = outline[(i + 1) % outline.length];
+      if ((a.y - y) * (c.y - y) > 0 || a.y === c.y) continue;
+      xs.push(a.x + ((y - a.y) / (c.y - a.y)) * (c.x - a.x));
+    }
+    xs.sort((u, v) => u - v);
+    let best = { l: 0, r: 0 };
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const l = Math.max(0, xs[i] + half), r = Math.min(cw, xs[i + 1] - half);
+      if (r - l > best.r - best.l) best = { l, r };
+    }
+    rows.push({ y, ...best });
+  }
+  let pick = { x: b.cx, y: (y0 + y1) / 2, w: -1 };
+  for (let k = 0; k <= n; k++) {
+    // The widest logo whose band, centred on this row, fits every row in it.
+    let lo = 0, hi = cw;
+    for (let it = 0; it < 18; it++) {
+      const w = (lo + hi) / 2, dh = Math.min(w, (w * 0.43) / aspect) * aspect;
+      const k0 = Math.round((rows[k].y - dh / 2 - y0) / dy), k1 = Math.round((rows[k].y + dh / 2 - y0) / dy);
+      let ok = k0 >= 0 && k1 <= n && rows[k].y + dh / 2 <= ch - 0.03 * ch;
+      let L = -Infinity, R = Infinity;
+      for (let j = Math.max(0, k0); ok && j <= Math.min(n, k1); j++) { L = Math.max(L, rows[j].l); R = Math.min(R, rows[j].r); }
+      ok = ok && R - L >= w;
+      if (ok) lo = w; else hi = w;
+    }
+    if (lo > pick.w) {
+      let L = -Infinity, R = Infinity;
+      const dh = Math.min(lo, (lo * 0.43) / aspect) * aspect;
+      for (let j = 0; j <= n; j++) if (Math.abs(rows[j].y - rows[k].y) <= dh / 2) { L = Math.max(L, rows[j].l); R = Math.min(R, rows[j].r); }
+      pick = { x: (L + R) / 2, y: rows[k].y, w: lo };
+    }
+  }
+  return pick;
 }
 
 // Logo in the middle of the shape, as big as fits while keeping clear of

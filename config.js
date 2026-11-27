@@ -24,10 +24,14 @@ export default {
     loopEnd: 6.666667,
   },
 
-  // The finished shape: how it leans (degrees) and how much of the screen
-  // height it fills, in the bottom corner on the side you drew.
-  tilt: 10,
+  // The finished shape, in the bottom corner on the side you drew:
+  //   placement 'corner'  big and cut off by the bottom of the screen, like a
+  //                       TV channel ident (the logo sits in the visible part)
+  //   placement 'inside'  all of it on screen, `size` screen heights tall
+  // and how much it leans (degrees).
+  placement: 'corner',
   size: 0.8,
+  tilt: 10,
 
   // Neon colours (the three swatches on the home screen).
   defaultTheme: 'pink',
