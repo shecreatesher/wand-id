@@ -80,10 +80,15 @@
   <dialog id="mine" class="mine">
     <h2>Make it yours</h2>
     <p class="mine-note">Your files stay in this browser. Nothing is uploaded anywhere.</p>
-    <label>Logo <small>PNG or SVG, transparent background</small>
+    <p class="mine-label">Inside the shape</p>
+    <div class="row seg" id="mWhat" role="radiogroup" aria-label="Inside the shape">
+      <button class="btn" data-what="logo" role="radio">Logo</button>
+      <button class="btn" data-what="message" role="radio">Message</button>
+    </div>
+    <label id="mLogoBox">Logo <small>PNG or SVG, transparent background</small>
       <input id="mLogo" type="file" accept="image/png,image/svg+xml,image/webp">
     </label>
-    <label>No logo? Type a message <small>Shown inside the shape instead, up to 24 characters</small>
+    <label id="mMessageBox" hidden>Message <small>Up to 24 characters</small>
       <input id="mMessage" class="mine-text" type="text" maxlength="24" placeholder="Happy birthday!" autocomplete="off">
     </label>
     <label>Shape <small>Any picture of it (or an SVG outline). Then tap the shape.</small>

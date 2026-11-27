@@ -34,7 +34,7 @@ You need:
 
 ### In the page
 Press **Make it yours**. You can upload:
-- a **logo**: PNG or SVG with a transparent background, or type a **message** instead (up to 24 characters)
+- what goes **inside the shape**: choose **Logo** (a PNG or SVG with a transparent background) or **Message** (up to 24 characters). Only the one you choose is shown.
 - a **shape**: any picture of it (a screenshot or photo is fine), then tap the shape and it's cut out for you. The whole shape has to be in the picture. An SVG outline works too.
 - **music**
 

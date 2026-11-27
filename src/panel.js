@@ -29,6 +29,7 @@ export function initPanel(sound) {
     savedShape = draft.shape || null;
     f.logo.value = f.shape.value = f.music.value = '';
     f.message.value = draft.message || '';
+    setWhat(draft.show || (draft.message && !draft.logo ? 'message' : 'logo'));
     picBox.hidden = true;
     f.cuts.hidden = !draft.music;
     if (draft.music) await useMusic(draft.music, draft.cuts);
@@ -38,8 +39,9 @@ export function initPanel(sound) {
 
   const describe = () => {
     const parts = [];
-    parts.push(draft.logo ? 'your logo' : draft.message ? 'your message' : 'the default logo');
-    parts.push(draft.shape ? 'your shape' : 'the default shape');
+    if (draft.show === 'message') parts.push(draft.message ? 'your message' : 'no message yet (type one)');
+    else parts.push(draft.logo ? 'your logo' : 'the default logo');
+    parts.push(draft.shape ? 'your shape' : 'the shape you pick on the home screen');
     parts.push(draft.music ? 'your music' : 'the default music');
     return `Using ${parts.join(', ')}.`;
   };
@@ -47,8 +49,27 @@ export function initPanel(sound) {
   f.message.addEventListener('input', () => {
     const text = f.message.value.trim();
     if (text) draft.message = text; else delete draft.message;
-    say(draft.logo && text ? 'Your logo is used while there is one. Back to defaults clears it.' : describe());
+    say(describe());
   });
+
+  // Logo or message: exactly one of them shows inside the shape.
+  const whatBtns = [...dlg.querySelectorAll('#mWhat [data-what]')];
+  function setWhat(what) {
+    draft.show = what;
+    for (const b of whatBtns) {
+      b.classList.toggle('on', b.dataset.what === what);
+      b.setAttribute('aria-checked', String(b.dataset.what === what));
+    }
+    $('mLogoBox').hidden = what !== 'logo';
+    $('mMessageBox').hidden = what !== 'message';
+  }
+  for (const b of whatBtns) {
+    b.addEventListener('click', () => {
+      setWhat(b.dataset.what);
+      if (b.dataset.what === 'message') f.message.focus();
+      say(describe());
+    });
+  }
 
   f.logo.addEventListener('change', () => {
     const file = f.logo.files[0];
@@ -288,6 +309,8 @@ export function initPanel(sound) {
     sound.stopMusic();
     draft = {};
     picBox.hidden = true;
+    f.message.value = '';
+    setWhat('logo');
     await saveSettings({});
     f.cuts.hidden = true;
     window.dispatchEvent(new Event('wand-settings'));

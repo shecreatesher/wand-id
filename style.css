@@ -288,3 +288,5 @@ body[data-busy="1"] .bar { display: none; }
 .pickers .shapes:not(:empty) + .swatches { padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.3); }
 .pickers .shapes button { width: 34px; height: 34px; padding: 5px; }
 .pickers .swatches button.on { transform: scale(1.12); }
+.mine [hidden] { display: none !important; }
+.mine-label { margin: 0 0 6px; font-weight: 600; font-size: 14px; }

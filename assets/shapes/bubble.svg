@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 220" width="270" height="220">
-  <!-- A speech bubble whose tail comes off the top-right corner and points up
-       and out. The app mirrors it on the right side of the screen, so the tail
-       always points in towards the person. -->
-  <path d="M64 64 L170 64 L252 14 L222 108 L222 160 Q222 204 178 204 L64 204 Q20 204 20 160 L20 108 Q20 64 64 64 Z" fill="none" stroke="#e14dff" stroke-width="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 240" width="260" height="240">
+  <!-- A speech bubble with a short tail off the top edge, near the right
+       corner, pointing up and out. The app mirrors it on the right side of
+       the screen, so the tail always points in towards the person. -->
+  <path d="M72 64 L166 64 L232 20 L206 64 Q240 66 240 106 L240 172 Q240 224 188 224 L72 224 Q20 224 20 172 L20 116 Q20 64 72 64 Z" fill="none" stroke="#e14dff" stroke-width="8"/>
 </svg>

@@ -129,14 +129,18 @@ function resize() {
 // are measured off the original three-circle version: the box is 1.134
 // screen heights tall (or 0.837 screen widths wide, if that is smaller),
 // 68 % of it is on screen, and its outer side sits 1.7 % of its height past
-// the edge. The logo goes where the visible part of the shape has the most
-// room. 'inside' keeps the whole shape on screen, `size` screen heights tall.
-const CORNER = { height: 1.134, width: 0.837, visible: 0.682, out: 0.0166 };
+// the edge. On a landscape screen a shape also stays within 55 % of the
+// width (the original ears use 52 %), so a wide shape keeps to its side of
+// the screen instead of covering the person. The logo goes where the visible
+// part of the shape has the most room. 'inside' keeps the whole shape on
+// screen, `size` screen heights tall.
+const CORNER = { height: 1.134, width: 0.837, wideWidth: 0.55, visible: 0.682, out: 0.0166 };
 function layoutShape() {
   const posed = posedOutline(shape.side);
   const pb = bbox(posed);
   if ((CONFIG.placement ?? 'corner') === 'corner') {
-    const H = Math.min(CORNER.height * ch, (CORNER.width * cw * pb.h) / pb.w);
+    const maxW = (cw > ch ? CORNER.wideWidth : CORNER.width) * cw;
+    const H = Math.min(CORNER.height * ch, (maxW * pb.h) / pb.w);
     const R = H / pb.h;
     const top = ch - CORNER.visible * H;
     const left = shape.side === 'left' ? -CORNER.out * H : cw + CORNER.out * H - pb.w * R;
@@ -831,8 +835,11 @@ initPanel(sound);
 // otherwise the files named in config.js.
 async function applySettings() {
   const saved = await loadSettings();
-  const logoUrl = saved.logo ? URL.createObjectURL(saved.logo)
-    : saved.message ? textLogo(saved.message) : CONFIG.logo;
+  // "Inside the shape" is either the logo or the typed message, as chosen in
+  // Make it yours (older saves without a choice: the logo if there is one).
+  const show = saved.show || (saved.logo ? 'logo' : saved.message ? 'message' : 'logo');
+  const logoUrl = show === 'message' && saved.message ? textLogo(saved.message)
+    : saved.logo ? URL.createObjectURL(saved.logo) : CONFIG.logo;
   loadLogo(logoUrl).then((img) => {
     logo = img;
     logoInk = null;
