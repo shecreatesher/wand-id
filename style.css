@@ -348,3 +348,41 @@ p.mine-legend { margin: -4px 0 12px; display: flex; flex-wrap: wrap; }
 .mine-wave { height: 110px; touch-action: none; }
 .mine .k-loop { color: #8cc4ff; font-weight: 600; }
 .mine .k-pop { color: #ff7fdc; font-weight: 600; }
+
+/* The style dock: shapes and colours in one slim frosted pill. Only the
+   selected shape and colour are marked (a white ring); the rest stay quiet. */
+.pickers {
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 20, 50, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.pickers .shapes { gap: 2px; }
+.pickers .shapes button {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border: 2px solid transparent;
+  background: none;
+  box-shadow: none;
+  opacity: 0.55;
+}
+.pickers .shapes button:hover { opacity: 0.85; }
+.pickers .shapes button.on { opacity: 1; border-color: rgba(255, 255, 255, 0.9); box-shadow: none; }
+.pickers .shapes:not(:empty) + .swatches { padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.22); }
+.pickers .swatches { gap: 8px; }
+.pickers .swatches button {
+  width: 22px;
+  height: 22px;
+  border: 2px solid transparent;
+  box-shadow: none;
+  transform: none;
+}
+.pickers .swatches button.on {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(15, 20, 50, 0.6), 0 0 12px var(--c);
+  transform: none;
+}
