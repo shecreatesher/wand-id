@@ -1,11 +1,14 @@
-// "How to draw": a short demo of the two moves (OK sign to start, two
-// fingers up to draw), played once before the first take and again from
-// the info button (i) in the corner. It plays on by itself, and the arrows,
-// the dots, swiping or the arrow keys step through it by hand. Skip or Esc
-// closes it at any time, and once closed it doesn't play on its own again.
+// The walkthrough, in two parts. 1, How to draw: the two moves (OK sign to
+// start, two fingers up to draw). 2, Make it yours: pick a shape and colour
+// right there, then open Make it yours or just start. It plays once when the
+// camera first turns on and again from the info button (i) in the corner.
+// The first part plays on by itself; the arrows, the dots, swiping or the
+// arrow keys step through it by hand. Skip or Esc closes it at any time, and
+// once closed it doesn't play on its own again.
 
 const SEEN = 'wand-tutorial-seen';
 const STEP_MS = 3600;
+const PARTS = { 1: 'Step 1 of 2 · How to draw', 2: 'Step 2 of 2 · Make it yours' };
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,13 +30,16 @@ export function initTutorial(getOutline) {
       d.classList.toggle('on', k === i);
       d.setAttribute('aria-selected', String(k === i));
     });
+    $('tutTitle').textContent = PARTS[steps[i].dataset.part || 1];
     back.hidden = i === 0;
-    // The last step has its own buttons (Let's go / Watch again).
+    // The last step has its own buttons (Make it yours / Let's go).
     next.hidden = i === steps.length - 1;
+    if (steps[i].querySelector('#tutStyle')) drawStyle();
     clearTimeout(timer);
-    // Plays on by itself until the person steps through it themselves, and
-    // stays on the last step until they choose.
-    if (auto && i < steps.length - 1) timer = setTimeout(() => go(i + 1), STEP_MS);
+    // The first part plays on by itself until the person steps through it;
+    // it stops at the style picker, where they choose.
+    const pickerAt = steps.findIndex((s) => s.querySelector('#tutStyle'));
+    if (auto && i < pickerAt) timer = setTimeout(() => go(i + 1), STEP_MS);
   }
   // Stepping by hand stops the automatic advance.
   const step = (n) => { auto = false; go(n); };
@@ -71,7 +77,28 @@ export function initTutorial(getOutline) {
 
   $('tutSkip').addEventListener('click', close);
   $('tutGo').addEventListener('click', close);
-  $('tutAgain').addEventListener('click', () => { auto = true; go(0); });
+  $('tutMine').addEventListener('click', () => { close(); $('openMine').click(); });
+
+  // The style step: copies of the shape and colour buttons from the bottom
+  // bar; picking one presses the real button, so the choice sticks.
+  function drawStyle() {
+    const box2 = $('tutStyle');
+    box2.textContent = '';
+    for (const id of ['shapes', 'swatches']) {
+      const copy = $(id).cloneNode(true);
+      copy.removeAttribute('id');
+      copy.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const sel = b.dataset.shape ? `#shapes [data-shape="${CSS.escape(b.dataset.shape)}"]` : `#swatches [data-theme="${CSS.escape(b.dataset.theme)}"]`;
+        const real = document.querySelector(sel);
+        if (real) real.click();
+        drawStyle();
+        drawShape();
+      });
+      box2.appendChild(copy);
+    }
+  }
   next.addEventListener('click', () => step(i + 1));
   back.addEventListener('click', () => step(i - 1));
   dots.forEach((d, k) => d.addEventListener('click', () => step(k)));

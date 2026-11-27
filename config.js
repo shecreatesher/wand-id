@@ -5,9 +5,12 @@
 export default {
   title: 'Wand ID',
 
-  // Shown inside the shape at the end. PNG or SVG with a transparent background.
-  // People can type a message instead in "Make it yours".
-  logo: 'assets/logo.svg',
+  // Shown inside the shape at the end, until people add their own image or
+  // message in "Make it yours". `message` is drawn in bold rounded letters;
+  // set `logo` to an image (PNG or SVG, transparent background) to show that
+  // instead.
+  message: 'Hello!',
+  logo: null,
 
   // What you draw in the air and the neon outline it turns into, picked on
   // the home screen next to the colours (the first is the default). Each is

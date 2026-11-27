@@ -5,6 +5,7 @@
 import { loadSettings, saveSettings, myShapes, MAX_SHAPES } from './settings.js';
 import { shapeFromSvg, outlineIcon } from './shape.js';
 import { pickShape } from './pick.js';
+import CONFIG from '../config.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -32,6 +33,7 @@ export function initPanel(sound) {
     drawMyShapes();
     f.logo.value = f.shape.value = f.music.value = '';
     f.message.value = draft.message || '';
+    f.message.placeholder = CONFIG.message || 'Hello!';
     setWhat(draft.show || (draft.message && !draft.logo ? 'message' : 'logo'));
     picBox.hidden = true;
     f.cuts.hidden = !draft.music;
@@ -79,8 +81,8 @@ export function initPanel(sound) {
 
   const describe = () => {
     const parts = [];
-    if (draft.show === 'message') parts.push(draft.message ? 'your message' : 'no message yet (type one)');
-    else parts.push(draft.logo ? 'your image' : 'the default image');
+    const mine = draft.show === 'message' ? draft.message && 'your message' : draft.logo && 'your image';
+    parts.push(mine || `the default "${CONFIG.message || 'Hello!'}"`);
     const n = draft.shapes ? draft.shapes.length : 0;
     if (newShape) parts.push('a new shape (added when you save)');
     else parts.push(n ? `${n} shape${n > 1 ? 's' : ''} of your own` : 'the shape you pick on the home screen');

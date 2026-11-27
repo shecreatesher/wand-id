@@ -855,15 +855,17 @@ setState('idle', DEBUG ? 'Debug: tap Start, then drag to draw the shape' : undef
 applySettings();
 initPanel(sound);
 
-// Logo, shape and music: the "Make it yours" uploads if there are any,
-// otherwise the files named in config.js.
+// Image or message, shape and music: the "Make it yours" choices if there
+// are any, otherwise what config.js names.
 async function applySettings() {
   const saved = await loadSettings();
   // "Inside the shape" is either the logo or the typed message, as chosen in
   // Make it yours (older saves without a choice: the logo if there is one).
+  // With nothing of their own: config.js's logo, or else its message.
   const show = saved.show || (saved.logo ? 'logo' : saved.message ? 'message' : 'logo');
-  const logoUrl = show === 'message' && saved.message ? textLogo(saved.message)
-    : saved.logo ? URL.createObjectURL(saved.logo) : CONFIG.logo;
+  let logoUrl = CONFIG.logo || textLogo(CONFIG.message || 'Hello!');
+  if (show === 'message' && saved.message) logoUrl = textLogo(saved.message);
+  else if (show === 'logo' && saved.logo) logoUrl = URL.createObjectURL(saved.logo);
   loadLogo(logoUrl).then((img) => {
     logo = img;
     logoInk = null;

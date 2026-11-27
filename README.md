@@ -1,6 +1,6 @@
 # Wand ID
 
-Draw a shape in the air with your fingers in front of the webcam. It turns into glowing neon, glides to the corner and reveals your logo, timed to the music. Record the take and save it as a video.
+Draw a shape in the air with your fingers in front of the webcam. It turns into glowing neon, glides to the corner and reveals a message ("Hello!" until you choose your own) or your image, timed to the music. Record the take and save it as a video.
 
 Everything runs in the browser on your own computer. The camera picture never leaves your device.
 
@@ -14,13 +14,13 @@ cd wand-id
 python3 tools/serve.py
 ```
 
-It only answers your own computer. Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the small **ⓘ** button in the top-right corner replays it. If you seem stuck, a **Need a hand?** link offers it too.
+It only answers your own computer. Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short walkthrough shows **1. How to draw** (the two moves) and **2. Make it yours** (pick a shape and colour, then add your own image or message, shapes and music, or just start). Press **Skip** (or Esc) to jump past it; the small **ⓘ** button in the top-right corner replays it. If you seem stuck, a **Need a hand?** link offers it too.
 
 Pick a shape (★ ♥ 💬) and a colour at the bottom of the screen, then:
 
 1. **Start:** make the OK sign 👌 or tap **Start**. A 3-2-1 countdown runs and recording begins.
 2. **Draw:** hold your index and middle fingers together ✌️ and draw the shape in the air. Draw on the side of the screen where you want it to end up.
-3. **Finish:** open your fingers. The drawing turns into the clean neon shape, glides to the corner, and your logo appears on the music's last chord.
+3. **Finish:** open your fingers. The drawing turns into the clean neon shape, glides to the corner, and your message or image appears on the music's big moment.
 4. **Save video** downloads the clip, with the music and your microphone.
 
 No camera? Open **http://localhost:8765/?debug** to draw with the mouse instead.
@@ -45,7 +45,7 @@ Put your files in `assets/` and point to them in [`config.js`](config.js). Its `
 
 ### With Claude Code
 Open this folder in Claude Code and say **"make it mine"**. The `make-it-mine` skill:
-- asks for your logo, shape and music
+- asks for your image or message, shape and music
 - finds the beat and the cut points in your music
 - fills in `config.js`
 - checks that everything works
