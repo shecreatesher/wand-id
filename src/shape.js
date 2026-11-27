@@ -6,6 +6,14 @@ import { resample, bbox } from './recognizer.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const KINDS = 'path, polygon, polyline, circle, ellipse, rect';
+const GEOMETRY = {
+  path: ['d'],
+  polygon: ['points'],
+  polyline: ['points'],
+  circle: ['cx', 'cy', 'r'],
+  ellipse: ['cx', 'cy', 'rx', 'ry'],
+  rect: ['x', 'y', 'width', 'height', 'rx', 'ry'],
+};
 
 export async function loadShapeUrl(url, n) {
   const res = await fetch(url);
@@ -23,8 +31,13 @@ export function shapeFromSvg(text, n = 128) {
   host.setAttribute('width', '0');
   host.setAttribute('height', '0');
   host.style.position = 'absolute';
-  const el = document.importNode(src, true);
-  el.removeAttribute('transform');
+  // A fresh element with only the geometry copied over: nothing else from
+  // the file (event handlers, links, styles, children) reaches the page.
+  const el = document.createElementNS(SVG_NS, src.localName);
+  for (const name of GEOMETRY[src.localName] || []) {
+    const v = src.getAttribute(name);
+    if (v !== null) el.setAttribute(name, v);
+  }
   host.appendChild(el);
   document.body.appendChild(host);
   try {
@@ -44,4 +57,17 @@ export function shapeFromSvg(text, n = 128) {
   } finally {
     host.remove();
   }
+}
+
+// A small SVG showing an outline (built with DOM calls, not HTML text).
+export function outlineIcon(viewBox, d, strokeWidth) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('stroke-width', strokeWidth.toFixed(3));
+  svg.appendChild(path);
+  return svg;
 }

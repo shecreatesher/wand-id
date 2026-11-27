@@ -1,6 +1,6 @@
 import { Tracker, PointFilter } from './tracker.js';
 import { recognize, setShape, resample, pathLength, bbox } from './recognizer.js';
-import { loadShapeUrl, shapeFromSvg } from './shape.js';
+import { loadShapeUrl, shapeFromSvg, outlineIcon } from './shape.js';
 import { loadSettings, myShapes } from './settings.js';
 import { initPanel } from './panel.js';
 import { initTutorial } from './tutorial.js';
@@ -956,7 +956,7 @@ function drawShapePicker() {
     b.title = o.name;
     const bb = bbox(o.outline), side = Math.max(bb.w, bb.h);
     const d = o.outline.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(3)} ${p.y.toFixed(3)}`).join(' ') + 'Z';
-    b.innerHTML = `<svg viewBox="${bb.cx - side / 2} ${bb.cy - side / 2} ${side} ${side}" aria-hidden="true"><path d="${d}" stroke-width="${(side * 0.09).toFixed(3)}"/></svg>`;
+    b.appendChild(outlineIcon(`${bb.cx - side / 2} ${bb.cy - side / 2} ${side} ${side}`, d, side * 0.09));
     ui.shapes.appendChild(b);
   }
 }

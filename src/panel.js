@@ -3,7 +3,7 @@
 // 'wand-settings'.
 
 import { loadSettings, saveSettings, myShapes, MAX_SHAPES } from './settings.js';
-import { shapeFromSvg } from './shape.js';
+import { shapeFromSvg, outlineIcon } from './shape.js';
 import { pickShape } from './pick.js';
 
 const $ = (id) => document.getElementById(id);
@@ -58,7 +58,7 @@ export function initPanel(sound) {
       const item = document.createElement('div');
       item.className = 'mine-myshape';
       item.setAttribute('role', 'listitem');
-      item.innerHTML = `<svg viewBox="${box}" aria-hidden="true"><path d="${d}" stroke-width="${(Number(box.split(' ')[2]) * 0.08).toFixed(3)}"/></svg>`;
+      item.appendChild(outlineIcon(box, d, Number(box.split(' ')[2]) * 0.08));
       const del = document.createElement('button');
       del.textContent = '✕';
       del.setAttribute('aria-label', `Remove your shape ${i + 1}`);

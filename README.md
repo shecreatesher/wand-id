@@ -14,7 +14,7 @@ cd wand-id
 python3 tools/serve.py
 ```
 
-Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the small **ⓘ** button in the top-right corner replays it. If you seem stuck, a **Need a hand?** link offers it too.
+It only answers your own computer. Then open **http://localhost:8765** in Chrome and press **Turn on camera**. The first time, a short **How to draw** demo shows the two moves; press **Skip** (or Esc) to jump past it, and the small **ⓘ** button in the top-right corner replays it. If you seem stuck, a **Need a hand?** link offers it too.
 
 Pick a shape (★ ♥ 💬) and a colour at the bottom of the screen, then:
 
@@ -68,6 +68,12 @@ The default track was made with [`tools/make_default_music.py`](tools/make_defau
 1. Push this folder to a GitHub repository.
 2. In the repository, go to **Settings → Pages**. Set **Source** to *Deploy from a branch*, choose the `main` branch and the `/ (root)` folder, then **Save**.
 3. After a minute your page is live at `https://<your-name>.github.io/<repository>/`. It's served over HTTPS, so the camera works.
+
+## Privacy and safety
+- **Nothing leaves your device.** The camera picture, your microphone, the files you add in *Make it yours* and your videos stay in your browser. There is no server, no account, no analytics and no cookies.
+- **What the page downloads:** only its own files, the hand-tracking library from jsDelivr (pinned to version 0.10.14) and its two models from Google's MediaPipe storage (pinned versions). A Content Security Policy in `index.html` blocks everything else, including scripts hidden in an uploaded file.
+- **Uploaded shapes** are read for their outline only; nothing else from the file reaches the page. Uploaded images are shown as plain pictures.
+- **`tools/serve.py`** only answers your own computer (127.0.0.1), not others on your network.
 
 ## About fan versions
 You can make a version inspired by a TV channel or a film. If you do, use your own files and don't publish someone else's logos, characters or music in your copy of this repository: they belong to their owners. The app itself stays neutral, so everyone brings their own.

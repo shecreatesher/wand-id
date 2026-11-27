@@ -302,6 +302,12 @@ This section is the reference for everything the sections above leave open.
   - IndexedDB database `wand-id`, store `settings`, key `mine`.
 - **Saved video:** named `wand-id.mp4` (or `.webm`).
 
+**Safety**
+- `index.html` sets a Content Security Policy: scripts only from the page itself and `https://cdn.jsdelivr.net` (plus `'wasm-unsafe-eval'` for the tracker's WebAssembly), fetches only from those and `https://storage.googleapis.com`, images and media from the page, `blob:`, `data:` and the camera, no plugins, no forms, no `<base>`. Inline styles are allowed (the swatches use them); inline scripts and event handlers are not. `referrer` is `no-referrer`.
+- An uploaded shape SVG is parsed with `DOMParser`; only the first shape element's geometry attributes (`d`, `points`, `cx`, `cy`, `r`, `rx`, `ry`, `x`, `y`, `width`, `height`) are copied onto a fresh element for measuring. No HTML is built from strings anywhere (icons are made with `createElementNS`).
+- The segmenter model URL is pinned to version `1`, not `latest`.
+- `tools/serve.py` binds to 127.0.0.1.
+
 **config.js**
 
 ```js
